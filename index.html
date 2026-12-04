@@ -159,7 +159,33 @@ textarea::placeholder{color:#8f87b5;font-style:italic}
 .ecouter{background:none;border:1px solid rgba(201,194,230,.4);color:var(--doux);border-radius:30px;padding:5px 12px;font-size:14px}
 .ecouter:hover{color:var(--or);border-color:var(--or)}
 .ecouter.parle{color:var(--nuit);background:var(--or);border-color:var(--or)}
+.lecture .scene{font-style:italic;color:var(--doux);font-size:17px;line-height:1.55;margin-top:8px}
+.bloc{margin-top:16px;border-radius:12px;padding:14px 16px}
+.bloc b{display:block;font-weight:normal;font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
+.bloc p{margin-top:0;font-size:17px}
+.bloc.geste{background:rgba(201,194,230,.08);border:1px dashed rgba(201,194,230,.35)}
+.bloc.geste b{color:var(--doux)}
+.bloc.geste button{margin-top:10px}
+.bloc.conseil{background:linear-gradient(135deg,rgba(243,211,138,.2),rgba(243,211,138,.06));border:1px solid rgba(243,211,138,.5)}
+.bloc.conseil b{color:var(--or)}
 .note-zone{max-width:700px;margin:26px auto 0}
+/* Expérience guidée */
+#experience{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  padding:calc(24px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom));
+  background:radial-gradient(circle at 50% 40%,hsla(var(--h),55%,30%,.97),#0b0a22 70%);text-align:center}
+#experience.ouverte{display:flex;animation:apparait .8s ease both}
+#experience .anneau{position:relative;width:min(62vw,260px);aspect-ratio:1}
+#experience .anneau svg.cercle{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+#experience .anneau .dessin{position:absolute;inset:16%;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle,hsla(var(--h),90%,95%,1) 0%,hsla(var(--h),70%,78%,.9) 55%,hsla(var(--h),70%,70%,0) 72%);
+  animation:respire 8s ease-in-out infinite}
+#experience .anneau .dessin svg{width:62%;height:62%;color:#3b2c55}
+@keyframes respire{0%,100%{transform:scale(.9);filter:drop-shadow(0 0 10px hsla(var(--h),90%,80%,.4))}50%{transform:scale(1.06);filter:drop-shadow(0 0 40px hsla(var(--h),90%,85%,.9))}}
+#experience h3{font-weight:normal;color:var(--or);font-size:26px}
+#experience .texte{max-width:560px;font-size:20px;line-height:1.6}
+#experience .rythme{color:var(--doux);font-style:italic;min-height:24px}
+.etincelle{position:fixed;width:6px;height:6px;border-radius:50%;pointer-events:none;z-index:25}
+
 .note-zone label{display:block;color:var(--doux);margin-bottom:8px;font-size:16px}
 .note-zone textarea{min-height:90px;font-size:17px}
 .sauve{color:#9fd3a6;font-size:13px;min-height:18px;margin-top:4px;text-align:right}
@@ -186,9 +212,9 @@ textarea::placeholder{color:#8f87b5;font-style:italic}
 .grille .face .num{font-size:11px}.grille .face .nom{font-size:15px}.grille .face .mot{font-size:10px}
 
 /* Fenêtre détail */
-#fenetre{position:fixed;inset:0;background:rgba(8,6,24,.93);z-index:20;display:none;align-items:center;justify-content:center;padding:18px;overflow:auto}
+#fenetre{position:fixed;inset:0;background:rgba(8,6,24,.93);z-index:20;display:none;padding:18px;overflow:auto}
 #fenetre.ouverte{display:flex}
-#fenetre .boite{display:flex;gap:26px;align-items:center;max-width:780px;flex-wrap:wrap;justify-content:center}
+#fenetre .boite{display:flex;gap:26px;align-items:center;max-width:780px;flex-wrap:wrap;justify-content:center;margin:auto}
 #fenetre .lecture{flex:1;min-width:260px;background:#231c52}
 #fenetre .face{transform:none}
 #fenetre .carte{--w:var(--wFen,200px)}
@@ -226,6 +252,9 @@ textarea::placeholder{color:#8f87b5;font-style:italic}
   .grille .face .nom{font-size:12.5px}.grille .face .mot{font-size:8px;letter-spacing:.06em}.grille .face .num{font-size:9px}
   #fenetre{--wFen:min(46vw,170px);align-items:flex-start;padding-top:calc(24px + env(safe-area-inset-top))}
   #fenetre .boite{gap:16px}
+  .lecture .scene{font-size:16px}
+  .bloc p{font-size:16px}
+  #experience .texte{font-size:18px}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01s!important;transition-duration:.01s!important}
@@ -255,7 +284,7 @@ textarea::placeholder{color:#8f87b5;font-style:italic}
     </div>
     <div class="rangee">
       <button class="btn discret" data-aller="carnet">📖 Mon carnet</button>
-      <button class="btn discret" data-aller="jeu">✦ Les 44 cartes</button>
+      <button class="btn discret" data-aller="jeu">✦ Les <span class="nb-cartes">60</span> cartes</button>
     </div>
     <p class="petit avertissement">Les cartes ne prédisent rien. Elles posent un autre regard sur ta question :
       c’est toi qui fais le lien entre ce qu’elles disent et ce que tu vis.</p>
@@ -320,7 +349,7 @@ textarea::placeholder{color:#8f87b5;font-style:italic}
   <!-- JEU COMPLET -->
   <section class="ecran" id="jeu">
     <button class="lien retour" data-aller="accueil">← Accueil</button>
-    <h2>Les 44 cartes</h2>
+    <h2>Les <span class="nb-cartes">60</span> cartes</h2>
     <p class="petit">Touche une carte pour lire son message.</p>
     <div class="grille" id="grille"></div>
   </section>
@@ -328,6 +357,22 @@ textarea::placeholder{color:#8f87b5;font-style:italic}
 
 <div id="fenetre"><div class="boite" id="fenetre-boite"></div></div>
 
+<div id="experience" role="dialog" aria-modal="true">
+  <div class="anneau">
+    <svg class="cercle" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="2"/>
+      <circle id="exp-progres" cx="50" cy="50" r="47" fill="none" stroke="#f3d38a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="295.3" stroke-dashoffset="295.3"/></svg>
+    <div class="dessin" id="exp-dessin"></div>
+  </div>
+  <h3 id="exp-nom"></h3>
+  <p class="texte" id="exp-texte"></p>
+  <p class="rythme" id="exp-rythme"></p>
+  <div class="rangee" style="margin-top:4px">
+    <button class="btn discret" id="exp-voix">🔊 Me guider</button>
+    <button class="btn plein" id="exp-fin">J’ai fini</button>
+  </div>
+</div>
+
+<script src="cartes.js"></script>
 <script>
 "use strict";
 /* ---------- Dessins des cartes (trait, viewBox 100×100) ---------- */
@@ -401,145 +446,29 @@ const DESSINS={
   lettre:`<rect x="16" y="28" width="68" height="46" rx="3"/><path d="M16 30l34 26 34-26"/><circle cx="50" cy="57" r="7"/><path d="M50 60s-4-3-4-5a2 2 0 0 1 4-1 2 2 0 0 1 4 1c0 2-4 5-4 5z" fill="currentColor" stroke="none"/>`,
   cerfvolant:`<path d="M60 10l20 24-20 26-20-26z"/><path d="M60 10v50M40 34h40"/><path d="M60 60c-4 10 6 14 0 22s-14 6-22 8"/><path d="M54 72l-7 1 3 5zM44 86l-7-1 2 5z" opacity=".7"/>`,
   coupe:`<path d="M30 28h40c0 22-8 32-20 32S30 50 30 28z"/><path d="M50 60v17M36 80h28"/><path d="M33 36h34" opacity=".5"/><path d="M44 20c0-4 4-4 4-8M55 20c0-4 4-4 4-8" opacity=".6"/>`,
+  volcan:`<path d="M8 84L36 42h28l28 42z"/><path d="M36 42c5 5 9 5 14 1s10-4 14-1"/><path d="M44 32c-3-8 4-11 1-19M56 32c3-7-2-11 2-17"/><path d="M41 44l-4 14 6 7M60 44l3 11 6 5" opacity=".6"/>`,
+  chouette:`<path d="M28 32c0-9 7-16 22-16s22 7 22 16v24c0 16-10 26-22 26S28 72 28 56z"/><circle cx="40" cy="41" r="8"/><circle cx="60" cy="41" r="8"/><circle cx="40" cy="41" r="3" fill="currentColor"/><circle cx="60" cy="41" r="3" fill="currentColor"/><path d="M47 51l3 5 3-5z"/><path d="M29 22l7 7M71 22l-7 7"/><path d="M14 86h72"/><path d="M40 62c3 3 7 3 10 0 3 3 7 3 10 0M42 70c3 2 5 2 8 0 3 2 5 2 8 0" opacity=".5"/>`,
+  feuille:`<path d="M50 86V72"/><path d="M50 72c-7 0-11-4-9-9-7 0-11-6-7-11-6-2-8-8-3-12-4-5 0-11 7-10 1-7 6-11 12-13 6 2 11 6 12 13 7-1 11 5 7 10 5 4 3 10-3 12 4 5 0 11-7 11 2 5-2 9-9 9z"/><path d="M50 72V26M50 58l-10-8M50 58l10-8M50 44l-8-7M50 44l8-7" opacity=".6"/>`,
+  constellation:`<path d="M16 70L34 48 52 58 66 30 86 38M52 58l12 22" opacity=".55" stroke-dasharray="3 3"/>${[[16,70],[34,48],[52,58],[66,30],[86,38],[64,80]].map(([x,y],i)=>`<path d="${etoile(x,y,i===3?8:5.5,i===3?2.4:1.7,4)}" fill="currentColor"/>`).join("")}`,
+  arc:`<path d="M30 12c28 12 28 64 0 76"/><path d="M30 12L46 50 30 88" opacity=".75"/><path d="M46 50H90"/><path d="M82 44l8 6-8 6"/><path d="M46 50l-6-6M46 50l-6 6M52 50l-6-6M52 50l-6 6"/>`,
+  flocon:(()=>{let d="";for(let a=0;a<360;a+=60){const r=Math.PI*a/180,c=Math.cos(r),s=Math.sin(r),p=(k,o)=>(50+k*c-o*s).toFixed(1)+" "+(50+k*s+o*c).toFixed(1);
+    d+=`M50 50L${p(34,0)}M${p(20,0)}L${p(28,-7)}M${p(20,0)}L${p(28,7)}M${p(10,0)}L${p(15,-5)}M${p(10,0)}L${p(15,5)}`}return `<path d="${d}"/><circle cx="50" cy="50" r="4"/>`})(),
+  carrefour:`<path d="M50 90V18"/><path d="M50 24h28l7 7-7 7H50z"/><path d="M50 44H23l-7 7 7 7h27z"/><path d="M50 64h22l6 6-6 6H50z" opacity=".7"/><path d="M36 90h28"/><circle cx="50" cy="15" r="3"/>`,
+  epi:`<path d="M50 92V28"/>${[0,1,2,3,4,5].map(i=>{const y=36+i*9;return `<ellipse cx="44" cy="${y}" rx="4" ry="7.5" transform="rotate(-32 44 ${y})"/><ellipse cx="56" cy="${y}" rx="4" ry="7.5" transform="rotate(32 56 ${y})"/>`}).join("")}<ellipse cx="50" cy="22" rx="4" ry="7.5"/><path d="M50 84c-10-5-18-3-24 3" opacity=".6"/>`,
+  tortue:`<path d="M20 66c0-18 13-30 30-30s30 12 30 30z"/><path d="M34 66l5-14h22l5 14M39 52l11-10 11 10" opacity=".6"/><path d="M80 62c6-3 13 0 13 6s-7 7-11 4"/><circle cx="87" cy="65" r="1.2" fill="currentColor"/><path d="M28 66v9M42 66v9M58 66v9M72 66v9"/><path d="M20 62l-7 4"/><path d="M8 82h84" opacity=".4"/>`,
+  balancoire:`<path d="M14 88L28 14h44l14 74"/><path d="M22 14h56"/><path d="M40 14l-4 52M62 14l4 52"/><path d="M30 66h42" stroke-width="4.5"/><path d="M80 70c4-3 6-8 6-12" opacity=".5"/>`,
+  livre:`<path d="M50 30c-10-6-24-8-36-6v50c12-2 26 0 36 6 10-6 24-8 36-6V24c-12-2-26 0-36 6z"/><path d="M50 30v50"/><path d="M22 36c8-1 15 0 22 3M22 46c8-1 15 0 22 3M22 56c8-1 15 0 22 3M56 39c7-3 14-4 22-3M56 49c7-3 14-4 22-3M56 59c7-3 14-4 22-3" opacity=".55"/>`,
+  pinceau:`<path d="M80 12L48 56"/><path d="M73 22l6 5" stroke-width="5"/><path d="M48 56c-7-5-16-2-18 6-2 9-6 13-15 15 11 5 26 2 32-6 4-6 4-11 1-15z"/><path d="M52 84c10-3 20-1 30 4" opacity=".6"/><circle cx="24" cy="30" r="3" opacity=".6"/>`,
+  montgolfiere:`<path d="M50 10c-19 0-29 12-29 27 0 14 14 25 21 33h16c7-8 21-19 21-33 0-15-10-27-29-27z"/><path d="M50 10c-8 8-10 20-10 30s2 21 2 30M50 10c8 8 10 20 10 30s-2 21-2 30" opacity=".6"/><path d="M42 70l2 10M58 70l-2 10"/><rect x="42" y="80" width="16" height="9" rx="2"/>`,
+  coquillage:`<path d="M50 84L19 45c4-17 16-27 31-27s27 10 31 27z"/><path d="M50 84L29 26M50 84L39 20M50 84V18M50 84l11-64M50 84l21-58" opacity=".6"/><path d="M40 84h20"/>`,
+  tasse:`<path d="M22 44h46v20c0 12-10 20-23 20S22 76 22 64z"/><path d="M68 50c11 0 13 15 0 17"/><path d="M16 88h60"/><path d="M36 36c-4-6 4-8 0-14M46 36c-4-6 4-8 0-14M56 36c-4-6 4-8 0-14" opacity=".7"/>`,
+  colombe:`<path d="M20 62c10 6 26 6 40 0 8-4 14-9 20-11l7-1-5-5c-5-3-11-2-15 2-8 6-19 8-30 6-7-1-13 1-17 4z"/><path d="M40 57c-5-14-1-28 9-39 2 13 7 23 17 30"/><path d="M52 54c2-12 8-22 18-28 0 10-2 18-6 24" opacity=".6"/><path d="M20 62l-9 4 9 1-6 7 12-7"/><circle cx="76" cy="47" r="1.6" fill="currentColor"/><path d="M87 51c3 5 4 10 1 16M88 57l6-2M89 62l-6 1" opacity=".85"/>`,
   bouclier:`<path d="M50 12l31 10v22c0 21-14 34-31 42-17-8-31-21-31-42V22z"/><path d="M50 25v50M33 44h34" opacity=".55"/>`
 };
 
-/* ---------- Les 44 cartes ---------- */
-const CARTES=[
- {d:"aube",nom:"L’Aube",mot:"Recommencer",h:42,
-  m:"Quelque chose peut recommencer, même si tu as l’impression d’avoir raté le départ. L’aube ne demande pas la permission à la nuit : elle arrive doucement, puis d’un coup.",
-  q:"Qu’est-ce que tu recommencerais si personne ne te regardait ?"},
- {d:"graine",nom:"La Graine",mot:"Patience",h:95,
-  m:"Ce que tu as semé travaille déjà, sous la surface, là où tu ne vois rien. L’arroser dix fois par jour ne le fera pas pousser plus vite. Laisse le temps faire sa part.",
-  q:"Qu’as-tu planté récemment que tu voudrais déjà récolter ?"},
- {d:"pont",nom:"Le Pont",mot:"Relier",h:200,
-  m:"Entre toi et ce que tu cherches, il manque peut-être juste un pont : une phrase, un appel, un premier pas. Les ponts se construisent des deux côtés, mais quelqu’un doit poser la première pierre.",
-  q:"Vers qui, ou vers quoi, as-tu envie de tendre la main ?"},
- {d:"cle",nom:"La Clé",mot:"Simplicité",h:48,
-  m:"La réponse est plus simple que tu ne le crains. Tu la tiens peut-être déjà, mais tu cherches une porte compliquée. Essaie d’abord la plus évidente.",
-  q:"Et si la solution la plus simple était la bonne ?"},
- {d:"plume",nom:"La Plume",mot:"Légèreté",h:190,
-  m:"Tu portes plus que nécessaire. Certaines choses peuvent être posées, au moins pour aujourd’hui. La légèreté n’est pas de l’insouciance : c’est garder tes forces pour l’essentiel.",
-  q:"Qu’est-ce que tu pourrais poser, juste pour aujourd’hui ?"},
- {d:"vague",nom:"La Vague",mot:"Accueillir",h:205,
-  m:"Les émotions arrivent comme des vagues : elles montent, puis retombent. Lutter contre la vague épuise. La laisser passer t’apprend à nager.",
-  q:"Quelle émotion demande à être accueillie plutôt que combattue ?"},
- {d:"montagne",nom:"La Montagne",mot:"Persévérance",h:250,
-  m:"Le sommet paraît loin parce que tu le regardes, au lieu de regarder ton prochain pas. Une montagne se gravit pas à pas, avec des pauses. Personne ne la monte d’un bond.",
-  q:"Quel est le prochain petit pas, celui de demain matin ?"},
- {d:"spirale",nom:"La Spirale",mot:"Cycles",h:280,
-  m:"Tu as l’impression de revenir au même endroit ? Regarde mieux : tu repasses par là, mais un étage plus haut. Ce que tu revis, tu ne le vis plus de la même façon.",
-  q:"Que sais-tu aujourd’hui que tu ne savais pas la dernière fois ?"},
- {d:"lanterne",nom:"La Lanterne",mot:"Un pas à la fois",h:38,
-  m:"Tu n’as pas besoin de voir tout le chemin. Une lanterne n’éclaire que quelques mètres, et cela suffit pour marcher toute la nuit.",
-  q:"Qu’est-ce qui est clair, là, tout de suite, même si le reste ne l’est pas ?"},
- {d:"porte",nom:"La Porte",mot:"Passage",h:30,
-  m:"Une porte s’ouvre devant toi. Elle te demande seulement de lâcher la poignée de celle d’avant. On ne franchit pas un seuil en marchant à reculons.",
-  q:"Qu’est-ce qui t’attend de l’autre côté, si tu oses entrer ?"},
- {d:"coeur",nom:"Le Cœur",mot:"Tendresse",h:350,
-  m:"Sois aussi tendre avec toi que tu le serais avec ton meilleur ami. La dureté ne t’a jamais fait grandir aussi bien que la bienveillance.",
-  q:"Que dirais-tu à un ami qui vivrait exactement ce que tu vis ?"},
- {d:"ancre",nom:"L’Ancre",mot:"Stabilité",h:215,
-  m:"Quand tout bouge, reviens à ce qui ne bouge pas : tes valeurs, ton souffle, les personnes sûres. L’ancre n’empêche pas la tempête ; elle t’empêche de dériver.",
-  q:"Qu’est-ce qui reste stable en toi, quoi qu’il arrive ?"},
- {d:"oiseau",nom:"L’Oiseau",mot:"Liberté",h:190,
-  m:"Tu as plus de liberté que tu ne t’en accordes. Certaines cages n’ont même pas de porte fermée : seulement l’habitude d’y rester.",
-  q:"Qu’est-ce qui t’empêche vraiment de prendre ton envol ?"},
- {d:"flamme",nom:"La Flamme",mot:"Élan",h:18,
-  m:"Il y a un feu en toi qui ne demande qu’un peu d’air. Ce qui te passionne n’est pas un caprice : c’est une direction.",
-  q:"Qu’est-ce qui te fait oublier l’heure ?"},
- {d:"chemin",nom:"Le Chemin",mot:"Direction",h:60,
-  m:"Tu n’as pas à trouver le chemin parfait, seulement celui qui te ressemble. Les détours aussi font partie du voyage, et ils t’apprennent souvent plus que la ligne droite.",
-  q:"Lequel des chemins te ressemble le plus, en toute honnêteté ?"},
- {d:"miroir",nom:"Le Miroir",mot:"Lucidité",h:260,
-  m:"Ce qui te touche si fort chez les autres parle peut-être un peu de toi. Regarde sans te juger : un miroir montre, il ne condamne pas.",
-  q:"Qu’est-ce que cette situation te montre de toi ?"},
- {d:"fil",nom:"Le Fil",mot:"Lien",h:330,
-  m:"Un fil te relie à des personnes, même quand la solitude pèse. Tire doucement dessus : quelqu’un, à l’autre bout, le sentira.",
-  q:"À qui pourrais-tu donner des nouvelles aujourd’hui ?"},
- {d:"oeil",nom:"L’Œil",mot:"Changer de regard",h:175,
-  m:"Change d’angle. La même situation, vue d’un autre endroit, n’est plus tout à fait la même. Il y a un détail que tu n’as pas encore remarqué.",
-  q:"Comment verrais-tu tout cela dans dix ans ?"},
- {d:"fleur",nom:"La Fleur",mot:"Éclore",h:320,
-  m:"Tu es en train de t’ouvrir, même si cela fait un peu peur. Une fleur ne se compare pas à celle d’à côté : elle fleurit à son rythme.",
-  q:"Qu’est-ce qui, en toi, demande à éclore ?"},
- {d:"nid",nom:"Le Nid",mot:"Prendre soin",h:32,
-  m:"Fais de ton quotidien un endroit doux. Un nid se construit brindille après brindille : un vrai repas, une bonne nuit, un coin rangé, un moment calme.",
-  q:"Quelle petite chose rendrait ton quotidien plus doux ?"},
- {d:"boussole",nom:"La Boussole",mot:"Valeurs",h:165,
-  m:"Quand tu hésites, demande-toi ce qui compte vraiment pour toi. Ta boussole intérieure indique toujours le même nord, même dans le brouillard.",
-  q:"Quelle valeur veux-tu honorer dans ce choix ?"},
- {d:"sablier",nom:"Le Sablier",mot:"Le bon moment",h:40,
-  m:"Ce n’est peut-être pas encore le moment… ou peut-être que si. Le temps qui passe n’est pas perdu s’il te prépare. Mais il ne doit pas devenir une cachette.",
-  q:"Attends-tu le bon moment, ou te caches-tu derrière lui ?"},
- {d:"maison",nom:"La Maison",mot:"Appartenir",h:25,
-  m:"Tu as le droit d’avoir ta place, sans devoir la mériter à chaque instant. Il existe des lieux et des personnes auprès desquels tu es chez toi.",
-  q:"Où, et avec qui, te sens-tu vraiment chez toi ?"},
- {d:"pluie",nom:"La Pluie",mot:"Laisser couler",h:220,
-  m:"Les larmes et la pluie lavent. Ce qui est triste a le droit de couler. Après l’averse, l’air est toujours plus clair.",
-  q:"Qu’est-ce qui a besoin d’être pleuré pour pouvoir passer ?"},
- {d:"papillon",nom:"Le Papillon",mot:"Transformation",h:290,
-  m:"Tu changes, et il est normal que ce soit inconfortable. Le cocon n’est pas une prison : c’est un atelier.",
-  q:"Qui es-tu en train de devenir ?"},
- {d:"phare",nom:"Le Phare",mot:"Rayonner",h:10,
-  m:"Ta présence aide d’autres personnes plus que tu ne le crois. Un phare ne court pas après les bateaux : il lui suffit de rester allumé.",
-  q:"À qui ta présence fait-elle du bien sans que tu le saches ?"},
- {d:"enso",nom:"Le Cercle",mot:"Imparfait et complet",h:0,
-  m:"Ce n’est pas parfait, et c’est complet quand même. Un cercle tracé d’un seul geste vaut mieux que le cercle parfait qu’on n’ose jamais tracer.",
-  q:"Qu’est-ce que tu pourrais terminer, même imparfaitement ?"},
- {d:"cairn",nom:"Les Pierres",mot:"Équilibre",h:140,
-  m:"L’équilibre n’est pas une position, c’est un ajustement permanent. Pose une pierre, observe, ajuste. Rien ne t’oblige à tout porter du même côté.",
-  q:"Quel côté de ta vie pèse trop lourd en ce moment ?"},
- {d:"bougie",nom:"La Bougie",mot:"Se ressourcer",h:35,
-  m:"Prends soin de ta flamme : on n’éclaire personne en brûlant par les deux bouts. Te reposer n’est pas une faiblesse, c’est ce qui te permet de durer.",
-  q:"Qu’est-ce qui te recharge vraiment ?"},
- {d:"fenetre",nom:"La Fenêtre",mot:"Ouverture",h:185,
-  m:"Ouvre une fenêtre : une idée neuve, une rencontre, un livre, une rue que tu ne prends jamais. L’air frais change la pièce sans toucher aux murs.",
-  q:"Quelle nouveauté, même minuscule, pourrais-tu laisser entrer ?"},
- {d:"escalier",nom:"L’Escalier",mot:"Étapes",h:270,
-  m:"Tu n’as pas à sauter tout l’escalier. Une marche à la fois, c’est encore monter. Et tu as le droit de t’asseoir sur une marche pour souffler.",
-  q:"Quelle est la marche suivante, seulement celle-là ?"},
- {d:"ile",nom:"L’Île",mot:"Solitude choisie",h:170,
-  m:"Un peu de solitude te ferait du bien. Ce n’est pas fuir : c’est revenir à toi pour mieux revenir aux autres ensuite.",
-  q:"Quand as-tu passé un vrai moment avec toi-même, sans écran ni obligation ?"},
- {d:"racines",nom:"Les Racines",mot:"Héritage",h:28,
-  m:"Ce qui te vient de ta famille et de ton histoire peut te nourrir. Tu peux garder ce qui t’enracine et laisser ce qui t’enchaîne.",
-  q:"Qu’as-tu reçu que tu veux garder ? Et que veux-tu laisser ?"},
- {d:"cloche",nom:"La Cloche",mot:"Intuition",h:50,
-  m:"Une petite voix te dit quelque chose depuis un moment. Fais silence un instant et écoute-la jusqu’au bout, sans l’interrompre.",
-  q:"Que te dit ton intuition, si tu la laisses finir sa phrase ?"},
- {d:"noeud",nom:"Le Nœud",mot:"Démêler",h:300,
-  m:"C’est emmêlé, mais pas impossible. Un nœud se défait en tirant doucement, un fil après l’autre, jamais en tirant fort sur tout à la fois.",
-  q:"Quel est le premier fil à démêler ?"},
- {d:"etoile",nom:"L’Étoile",mot:"Espoir",h:240,
-  m:"Même dans la nuit la plus noire, il y a des étoiles. L’espoir n’est pas de la naïveté : c’est une décision que l’on reprend chaque jour.",
-  q:"Qu’est-ce qui te donne de l’espoir, même un tout petit peu ?"},
- {d:"lune",nom:"La Lune",mot:"Laisser mûrir",h:235,
-  m:"Tout n’a pas besoin d’être compris tout de suite. Certaines choses se révèlent dans la pénombre, quand on arrête de les forcer.",
-  q:"Que peux-tu laisser mûrir sans réponse, pour l’instant ?"},
- {d:"riviere",nom:"La Rivière",mot:"Contourner",h:195,
-  m:"La rivière contourne les rochers sans se battre contre eux, et elle arrive quand même à la mer. Tu peux avancer sans tout affronter de face.",
-  q:"Quel obstacle pourrais-tu contourner plutôt que forcer ?"},
- {d:"arbre",nom:"L’Arbre",mot:"Grandir",h:110,
-  m:"Plus un arbre monte haut, plus ses racines vont profond. Ta croissance a besoin de temps pour s’ancrer : ce qui pousse trop vite casse au premier vent.",
-  q:"Dans quoi veux-tu t’ancrer pour grandir ?"},
- {d:"masque",nom:"Le Masque",mot:"Authenticité",h:275,
-  m:"Tu n’as pas à jouer un rôle pour qu’on t’aime. Les bonnes personnes préfèrent ton vrai visage, même fatigué, même hésitant.",
-  q:"Avec qui pourrais-tu baisser un peu le masque ?"},
- {d:"lettre",nom:"La Lettre",mot:"Dire",h:15,
-  m:"Il y a quelque chose à dire, et le garder pour toi te pèse. Les mots justes n’ont pas besoin d’être parfaits : ils ont besoin d’être sincères.",
-  q:"Qu’aimerais-tu dire, et à qui ?"},
- {d:"cerfvolant",nom:"Le Cerf-volant",mot:"Jouer",h:55,
-  m:"Tu prends peut-être tout un peu trop au sérieux. Jouer n’est pas une perte de temps : c’est là que l’imagination respire et que les idées arrivent.",
-  q:"Quand as-tu joué pour la dernière fois, sans but ?"},
- {d:"coupe",nom:"La Coupe",mot:"Gratitude",h:45,
-  m:"Ta coupe est plus pleine que tu ne le penses. La gratitude ne nie pas les problèmes : elle remet simplement de la lumière à côté d’eux.",
-  q:"Quelles sont les trois choses qui ont été bonnes aujourd’hui ?"},
- {d:"bouclier",nom:"Le Bouclier",mot:"Poser ses limites",h:225,
-  m:"Dire non à quelque chose, c’est dire oui à autre chose. Tes limites ne sont pas des murs contre les autres : elles protègent ce qui compte pour toi.",
-  q:"À quoi aimerais-tu dire non ?"}
-];
+/* ---------- Les cartes (cartes.js) ---------- */
 CARTES.forEach((c,i)=>c.id=i);
+document.querySelectorAll(".nb-cartes").forEach(x=>x.textContent=CARTES.length);
 const POSITIONS3=["Où tu en es","Ce qui te retient","Ce qui t’éclaire"];
 const THEMES=["Moi","Amour","Famille","Amitié","Travail","Un choix","Santé","Autre"];
 
@@ -547,7 +476,7 @@ const THEMES=["Moi","Amour","Famille","Amitié","Travail","Un choix","Santé","A
 const $=s=>document.querySelector(s);
 function aleatoire(n){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}
 function melanger(t){t=t.slice();for(let i=t.length-1;i>0;i--){const j=aleatoire(i+1);[t[i],t[j]]=[t[j],t[i]]}return t}
-function romain(n){const v=[[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];let s="";for(const[a,b]of v)while(n>=a){s+=b;n-=a}return s}
+function romain(n){const v=[[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];let s="";for(const[a,b]of v)while(n>=a){s+=b;n-=a}return s}
 function echapper(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function svgDessin(c,classe=""){return `<svg viewBox="0 0 100 100" class="glyphe ${classe}">${DESSINS[c.d]}</svg>`}
 function htmlFace(c){
@@ -576,26 +505,36 @@ function choisirVoix(){
 }
 if("speechSynthesis" in window){choisirVoix();speechSynthesis.onvoiceschanged=choisirVoix}
 let boutonParlant=null;
-function lire(c,bouton,position){
+function arreterVoix(){
+  if("speechSynthesis" in window)speechSynthesis.cancel();
+  if(boutonParlant){boutonParlant.classList.remove("parle");boutonParlant.textContent=boutonParlant.dataset.libelle||"🔊 Écouter"}
+  boutonParlant=null;
+}
+function dire(texte,bouton){
   if(!("speechSynthesis" in window)){alert("La lecture à voix haute n’est pas disponible dans ce navigateur.");return}
   const dejaCeBouton=boutonParlant===bouton;
-  speechSynthesis.cancel();
-  if(boutonParlant){boutonParlant.classList.remove("parle");boutonParlant.textContent="🔊 Écouter"}
-  boutonParlant=null;
+  arreterVoix();
   if(dejaCeBouton)return;
-  const texte=(position?position+". ":"")+c.nom+". "+c.mot+". "+c.m+" … "+c.q;
   const u=new SpeechSynthesisUtterance(texte);
-  u.lang="fr-FR";if(voixChoisie)u.voice=voixChoisie;u.rate=.93;u.pitch=1;
-  u.onend=u.onerror=()=>{if(boutonParlant===bouton){bouton.classList.remove("parle");bouton.textContent="🔊 Écouter";boutonParlant=null}};
+  u.lang="fr-FR";if(voixChoisie)u.voice=voixChoisie;u.rate=.92;u.pitch=1;
+  if(!bouton.dataset.libelle)bouton.dataset.libelle=bouton.textContent;
+  u.onend=u.onerror=()=>{if(boutonParlant===bouton)arreterVoix()};
   bouton.classList.add("parle");bouton.textContent="■ Arrêter";boutonParlant=bouton;
   speechSynthesis.speak(u);
+}
+function lire(c,bouton,position){
+  dire((position?position+". ":"")+c.nom+". "+c.mot+". … "+c.scene+" … "+c.m+" … "+c.q+" … Le conseil. "+c.conseil,bouton);
 }
 function htmlLecture(c,position){
   return `<div class="lecture">
     <div class="tete"><h3>${c.nom}<small>${position?echapper(position)+" · ":""}${c.mot}</small></h3>
     <button class="ecouter" data-lire="${c.id}" data-pos="${position?echapper(position):""}">🔊 Écouter</button></div>
+    <p class="scene">${c.scene}</p>
     <p>${c.m}</p>
     <p class="q">${c.q}</p>
+    <div class="bloc geste"><b>✋ L’expérience</b><p>${c.geste}</p>
+      <button class="btn discret" data-vivre="${c.id}">Vivre l’expérience</button></div>
+    <div class="bloc conseil"><b>🕯 Le conseil</b><p>${c.conseil}</p></div>
   </div>`;
 }
 document.addEventListener("click",e=>{
@@ -610,8 +549,8 @@ function ecrireCarnet(t){try{localStorage.setItem(CLE,JSON.stringify(t))}catch(e
 
 /* ---------- Navigation ---------- */
 function aller(id){
-  if("speechSynthesis" in window)speechSynthesis.cancel();
-  if(boutonParlant){boutonParlant.classList.remove("parle");boutonParlant=null}
+  arreterVoix();
+  fermerExperience();
   clearTimeout(minuterieSouffle);
   document.querySelectorAll(".ecran").forEach(s=>s.classList.toggle("actif",s.id===id));
   window.scrollTo({top:0});
@@ -747,6 +686,7 @@ function retourner(el){
   }
   el.classList.add("retournee");
   if(navigator.vibrate)try{navigator.vibrate(18)}catch(e){}
+  etincelles(el,CARTES[partie.tirees[k]].h);
   const c=CARTES[partie.tirees[k]];
   setTimeout(()=>{
     $("#lectures").insertAdjacentHTML("beforeend",htmlLecture(c,partie.mode===3?POSITIONS3[k]:""));
@@ -811,8 +751,61 @@ function ouvrirFenetre(c,pos){
   $("#fenetre").classList.add("ouverte");
   $("#fermer").addEventListener("click",fermerFenetre);
 }
-function fermerFenetre(){$("#fenetre").classList.remove("ouverte");if("speechSynthesis" in window)speechSynthesis.cancel();boutonParlant=null}
-document.addEventListener("keydown",e=>{if(e.key==="Escape")fermerFenetre()});
+function fermerFenetre(){$("#fenetre").classList.remove("ouverte");arreterVoix()}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("#experience").classList.contains("ouverte"))fermerExperience();else fermerFenetre()}});
+
+/* ---------- Expérience guidée (30 secondes) ---------- */
+const DUREE_EXP=30;
+let expMinuterie=0,expCarte=null;
+function ouvrirExperience(c){
+  arreterVoix();
+  expCarte=c;
+  const x=$("#experience");
+  x.style.setProperty("--h",c.h);
+  $("#exp-dessin").innerHTML=svgDessin(c);
+  $("#exp-nom").textContent=c.nom;
+  $("#exp-texte").textContent=c.geste;
+  $("#exp-fin").textContent="J’ai fini";
+  const p=$("#exp-progres");
+  p.style.transition="none";p.style.strokeDashoffset="295.3";
+  x.classList.add("ouverte");
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{p.style.transition=`stroke-dashoffset ${DUREE_EXP}s linear`;p.style.strokeDashoffset="0"}));
+  const debut=Date.now();
+  clearInterval(expMinuterie);
+  const rythme=()=>{
+    const t=(Date.now()-debut)/1000;
+    if(t>=DUREE_EXP){clearInterval(expMinuterie);
+      $("#exp-rythme").textContent="Remarque ce qui a changé en toi, même un tout petit peu.";
+      $("#exp-fin").textContent="Revenir à la carte";
+      if(navigator.vibrate)try{navigator.vibrate([20,80,20])}catch(e){}
+      return}
+    $("#exp-rythme").textContent=(Math.floor(t/4)%2?"expire…":"inspire…")+"  ·  "+Math.ceil(DUREE_EXP-t)+" s";
+  };
+  rythme();expMinuterie=setInterval(rythme,250);
+}
+function fermerExperience(){
+  const x=$("#experience");if(!x||!x.classList.contains("ouverte"))return;
+  clearInterval(expMinuterie);arreterVoix();x.classList.remove("ouverte");
+}
+$("#exp-fin").addEventListener("click",fermerExperience);
+$("#exp-voix").addEventListener("click",e=>{if(expCarte)dire(expCarte.nom+". "+expCarte.geste,e.currentTarget)});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-vivre]");if(b)ouvrirExperience(CARTES[+b.dataset.vivre])});
+
+/* ---------- Étincelles au retournement ---------- */
+function etincelles(el,h){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches||!el.animate)return;
+  const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  for(let i=0;i<26;i++){
+    const d=document.createElement("span");d.className="etincelle";
+    const couleur=i%3?`hsl(${h},90%,82%)`:"#ffe7a8";
+    d.style.cssText=`left:${cx}px;top:${cy}px;background:${couleur};box-shadow:0 0 10px ${couleur}`;
+    document.body.appendChild(d);
+    const a=Math.random()*Math.PI*2,dist=r.width*(.55+Math.random()*.7);
+    d.animate([{transform:"translate(-50%,-50%) scale(1)",opacity:1},
+               {transform:`translate(calc(-50% + ${Math.cos(a)*dist}px),calc(-50% + ${Math.sin(a)*dist}px)) scale(.2)`,opacity:0}],
+              {duration:900+Math.random()*700,easing:"cubic-bezier(.2,.7,.3,1)",delay:350}).onfinish=()=>d.remove();
+  }
+}
 
 /* ---------- Hors ligne (une fois en ligne) ---------- */
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){

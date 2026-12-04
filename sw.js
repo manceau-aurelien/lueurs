@@ -1,7 +1,7 @@
 // Lueurs : garde le jeu en mémoire pour jouer sans réseau.
 // Réseau d'abord (pour recevoir les mises à jour), mémoire si pas de réseau.
-const CACHE = "lueurs-v1";
-const FICHIERS = ["./", "index.html", "manifest.webmanifest", "icone-192.png", "icone-512.png", "icone-180.png"];
+const CACHE = "lueurs-v2";
+const FICHIERS = ["./", "index.html", "cartes.js", "manifest.webmanifest", "icone-192.png", "icone-512.png", "icone-180.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting()));
