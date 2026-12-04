@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lueurs · des cartes pour s’éclairer</title>
+<meta name="theme-color" content="#110f2e">
+<meta name="description" content="Pose ta question, tire une carte : elle te répond. 44 cartes pour s’éclairer.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lueurs">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23110f2e'/%3E%3Cpath d='M50 18l6 26 26 6-26 6-6 26-6-26-26-6 26-6z' fill='%23f3d38a'/%3E%3C/svg%3E">
+<style>
+:root{
+  --nuit:#110f2e; --nuit2:#221b4f; --or:#f3d38a; --or2:#e7b85c; --creme:#fbf4e4; --encre:#2b2342;
+  --doux:#c9c2e6; --carteW:120px;
+  font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:radial-gradient(ellipse at 50% -10%,#3a2c76 0%,var(--nuit2) 35%,var(--nuit) 75%) fixed;
+  color:var(--creme); overflow-x:hidden; min-height:100%;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+#ciel{position:fixed;inset:0;pointer-events:none;z-index:0}
+main{position:relative;z-index:1;max-width:980px;margin:0 auto;min-height:100vh;
+  padding:calc(24px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(60px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left))}
+.ecran{display:none;animation:apparait .6s ease both}
+.ecran.actif{display:block}
+@keyframes apparait{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h1{font-weight:normal;letter-spacing:.18em;font-size:clamp(46px,9vw,84px);color:var(--or);
+  text-shadow:0 0 30px rgba(243,211,138,.45);text-align:center;margin-top:6vh}
+h2{font-weight:normal;color:var(--or);font-size:28px;text-align:center;margin-bottom:8px;letter-spacing:.04em}
+.sous{text-align:center;color:var(--doux);font-style:italic;font-size:19px;margin-top:6px}
+.petit{color:var(--doux);font-size:14px;text-align:center;line-height:1.5}
+.centre{text-align:center}
+button{font-family:inherit;cursor:pointer}
+.btn{
+  background:linear-gradient(180deg,rgba(243,211,138,.18),rgba(243,211,138,.06));
+  border:1px solid rgba(243,211,138,.55); color:var(--creme); font-size:18px;
+  padding:13px 26px; border-radius:40px; transition:.25s; letter-spacing:.02em;
+}
+.btn:hover{background:rgba(243,211,138,.25);box-shadow:0 0 22px rgba(243,211,138,.3)}
+.btn.plein{background:linear-gradient(180deg,#f6dc9c,#e2b257);color:#2a1d0c;border-color:#f6dc9c}
+.btn.plein:hover{box-shadow:0 0 28px rgba(243,211,138,.6)}
+.btn.discret{border-color:rgba(201,194,230,.35);font-size:15px;padding:9px 18px}
+.rangee{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.lien{background:none;border:none;color:var(--doux);font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.lien:hover{color:var(--or)}
+.retour{position:absolute;top:18px;left:14px}
+
+/* Accueil */
+.etoile-titre{display:block;margin:0 auto;width:70px;height:70px;color:var(--or);filter:drop-shadow(0 0 14px rgba(243,211,138,.7));animation:pulse 4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08) rotate(8deg);opacity:.85}}
+.choix-tirage{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin:40px auto 0;max-width:640px}
+.tuile{
+  background:rgba(255,255,255,.04);border:1px solid rgba(243,211,138,.3);border-radius:18px;
+  padding:22px 20px;text-align:left;color:var(--creme);transition:.25s;
+}
+.tuile:hover{border-color:var(--or);background:rgba(243,211,138,.08);transform:translateY(-3px)}
+.tuile b{display:block;color:var(--or);font-size:22px;font-weight:normal;margin-bottom:6px}
+.tuile span{color:var(--doux);font-size:15px;line-height:1.45}
+.tuile .mini{display:flex;gap:6px;margin-bottom:12px}
+.tuile .mini i{display:block;width:22px;height:33px;border-radius:4px;border:1px solid var(--or2);background:linear-gradient(160deg,#2e2566,#191540)}
+.avertissement{max-width:560px;margin:38px auto 0}
+
+/* Question */
+.zone-question{max-width:600px;margin:28px auto 0}
+textarea{
+  width:100%;min-height:120px;resize:vertical;background:rgba(255,255,255,.05);color:var(--creme);
+  border:1px solid rgba(243,211,138,.35);border-radius:14px;padding:16px;font:inherit;font-size:19px;line-height:1.5;
+}
+textarea:focus{outline:none;border-color:var(--or);box-shadow:0 0 18px rgba(243,211,138,.2)}
+textarea::placeholder{color:#8f87b5;font-style:italic}
+.themes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 4px}
+.theme{background:transparent;border:1px solid rgba(201,194,230,.35);color:var(--doux);border-radius:30px;padding:7px 14px;font-size:15px;transition:.2s}
+.theme.on{border-color:var(--or);color:var(--nuit);background:var(--or)}
+
+/* Souffle */
+#souffle .bulle-zone{height:300px;display:flex;align-items:center;justify-content:center;margin-top:30px}
+.bulle{width:90px;height:90px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,240,200,.95),rgba(243,211,138,.35) 55%,rgba(243,211,138,0) 72%);
+  transition:transform 4s ease-in-out;}
+.bulle.grand{transform:scale(2.6)}
+#consigne-souffle{font-size:26px;color:var(--or);text-align:center;min-height:36px;letter-spacing:.06em}
+
+/* Tirage (éventail) */
+#question-rappel{max-width:620px;margin:6px auto 0;text-align:center;font-style:italic;color:var(--doux);font-size:17px}
+.eventail{position:relative;height:330px;margin:26px auto 0;max-width:940px}
+.carte-dos{
+  position:absolute;bottom:40px;left:50%;width:var(--carteW);height:calc(var(--carteW)*1.55);
+  margin-left:calc(var(--carteW)/-2);border-radius:10px;cursor:pointer;
+  transform-origin:50% 260%;
+  transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .5s,filter .25s,box-shadow .25s;
+  box-shadow:0 4px 14px rgba(0,0,0,.45);
+}
+.carte-dos:hover{filter:brightness(1.25);box-shadow:0 0 22px rgba(243,211,138,.55)}
+.carte-dos.prise{opacity:0;pointer-events:none}
+.compteur{text-align:center;color:var(--or);font-size:18px;min-height:26px}
+
+/* Dos de carte commun */
+.dos{
+  width:100%;height:100%;border-radius:10px;border:2px solid var(--or2);
+  background:
+    radial-gradient(circle at 50% 50%,rgba(243,211,138,.25),transparent 40%),
+    linear-gradient(160deg,#30276b,#16123a);
+  position:relative;overflow:hidden;
+}
+.dos svg{position:absolute;inset:0;width:100%;height:100%}
+
+/* Révélation */
+.emplacements{display:flex;gap:22px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+.emplacement{display:flex;flex-direction:column;align-items:center;gap:10px}
+.emplacement .pos{color:var(--doux);font-size:15px;letter-spacing:.08em;text-transform:uppercase}
+.carte{
+  --w:200px; width:var(--w);height:calc(var(--w)*1.55);perspective:1200px;cursor:pointer;
+  animation:arrive .8s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes arrive{from{opacity:0;transform:translateY(60px) scale(.8)}to{opacity:1;transform:none}}
+.carte .interieur{position:relative;width:100%;height:100%;transition:transform 1.1s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}
+.carte.retournee .interieur{transform:rotateY(180deg)}
+.carte .dos,.carte .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.carte:not(.retournee):hover .dos{box-shadow:0 0 26px rgba(243,211,138,.55)}
+.carte .face{transform:rotateY(180deg)}
+.carte.retournee{cursor:default}
+.carte.retournee .face{animation:halo 2.4s ease-out 0.5s both}
+@keyframes halo{0%{box-shadow:0 0 0 rgba(255,230,160,0)}30%{box-shadow:0 0 60px rgba(255,230,160,.9)}100%{box-shadow:0 0 26px rgba(255,230,160,.35)}}
+
+/* Face de carte */
+.face{
+  border-radius:10px;background:var(--creme);color:var(--encre);border:2px solid var(--or2);
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8% 6% 9%;
+  overflow:hidden;
+}
+.face::before{content:"";position:absolute;inset:5px;border:1px solid rgba(184,140,60,.55);border-radius:7px;pointer-events:none}
+.face .num{font-size:calc(var(--w)*.07);letter-spacing:.2em;color:#9b7a3a}
+.face .medaillon{width:78%;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle,var(--teinte-clair) 0%,var(--teinte) 58%,rgba(255,255,255,0) 71%)}
+.face .medaillon svg{width:74%;height:74%;color:#3b2c55;overflow:visible}
+.face .nom{font-size:calc(var(--w)*.095);text-align:center;line-height:1.1}
+.face .mot{font-size:calc(var(--w)*.06);letter-spacing:.18em;text-transform:uppercase;color:#9b7a3a;margin-top:4px;text-align:center}
+.glyphe{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+.indice{text-align:center;color:var(--or);margin-top:16px;font-size:17px;min-height:24px}
+.lectures{max-width:700px;margin:28px auto 0;display:flex;flex-direction:column;gap:18px}
+.lecture{
+  background:rgba(255,255,255,.05);border:1px solid rgba(243,211,138,.3);border-radius:16px;padding:20px 22px;
+  animation:apparait .8s ease both;
+}
+.lecture .tete{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lecture h3{font-weight:normal;color:var(--or);font-size:24px}
+.lecture h3 small{color:var(--doux);font-size:14px;letter-spacing:.08em;text-transform:uppercase;margin-left:8px}
+.lecture p{font-size:19px;line-height:1.6;margin-top:10px}
+.lecture .q{font-style:italic;color:var(--or);border-left:2px solid var(--or2);padding-left:12px;margin-top:14px}
+.ecouter{background:none;border:1px solid rgba(201,194,230,.4);color:var(--doux);border-radius:30px;padding:5px 12px;font-size:14px}
+.ecouter:hover{color:var(--or);border-color:var(--or)}
+.ecouter.parle{color:var(--nuit);background:var(--or);border-color:var(--or)}
+.note-zone{max-width:700px;margin:26px auto 0}
+.note-zone label{display:block;color:var(--doux);margin-bottom:8px;font-size:16px}
+.note-zone textarea{min-height:90px;font-size:17px}
+.sauve{color:#9fd3a6;font-size:13px;min-height:18px;margin-top:4px;text-align:right}
+
+/* Carnet */
+.entree{background:rgba(255,255,255,.04);border:1px solid rgba(243,211,138,.22);border-radius:14px;padding:16px 18px;margin-top:14px}
+.entree .date{color:var(--doux);font-size:13px;letter-spacing:.05em}
+.entree .qq{font-style:italic;font-size:18px;margin:6px 0 10px}
+.entree .cartes-mini{display:flex;gap:10px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:8px;background:rgba(243,211,138,.1);border-radius:30px;padding:4px 12px 4px 4px;font-size:15px;cursor:pointer;border:1px solid transparent;color:var(--creme)}
+.chip:hover{border-color:var(--or)}
+.chip svg{width:28px;height:28px;border-radius:50%;background:var(--creme);color:#3b2c55;padding:3px}
+.entree textarea{min-height:60px;font-size:16px;margin-top:10px}
+.entree .actions{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.suppr{background:none;border:none;color:#b98fa0;font-size:13px}
+.suppr:hover{color:#ff9fb4}
+.vide{text-align:center;color:var(--doux);margin-top:40px;font-style:italic}
+
+/* Jeu complet */
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px;margin-top:22px}
+.grille .carte{--w:100%;width:100%;height:auto;aspect-ratio:1/1.55;animation:none}
+.grille .face{transform:none;position:relative;width:100%;height:100%;cursor:pointer;transition:.2s}
+.grille .face:hover{box-shadow:0 0 20px rgba(243,211,138,.6);transform:translateY(-3px)}
+.grille .face .num{font-size:11px}.grille .face .nom{font-size:15px}.grille .face .mot{font-size:10px}
+
+/* Fenêtre détail */
+#fenetre{position:fixed;inset:0;background:rgba(8,6,24,.93);z-index:20;display:none;align-items:center;justify-content:center;padding:18px;overflow:auto}
+#fenetre.ouverte{display:flex}
+#fenetre .boite{display:flex;gap:26px;align-items:center;max-width:780px;flex-wrap:wrap;justify-content:center}
+#fenetre .lecture{flex:1;min-width:260px;background:#231c52}
+#fenetre .face{transform:none}
+#fenetre .carte{--w:var(--wFen,200px)}
+
+@media (max-width:640px){
+  main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px + env(safe-area-inset-right));padding-top:calc(14px + env(safe-area-inset-top))}
+  .retour{position:static;display:inline-block;margin-bottom:12px}
+  h1{margin-top:5vh}
+  h2{font-size:23px}
+  .sous{font-size:17px}
+  .choix-tirage{margin-top:28px;gap:12px}
+  .tuile{padding:16px}
+  .tuile b{font-size:20px}
+  .avertissement{margin-top:26px}
+  .rangee{margin-top:18px}
+  .btn{font-size:17px;padding:13px 22px}
+  textarea{font-size:17px}
+  #souffle .bulle-zone{height:240px}
+  .carte{--w:min(60vw,230px)}
+  .emplacements{gap:8px;margin-top:16px}
+  .emplacements.trois{flex-wrap:nowrap}
+  .trois .carte{--w:calc((100vw - 60px - env(safe-area-inset-left) - env(safe-area-inset-right)) / 3)}
+  .trois .emplacement{gap:6px}
+  .trois .emplacement .pos{font-size:10px;letter-spacing:.03em;text-align:center;max-width:calc((100vw - 40px)/3)}
+  .trois .face{padding:9% 5% 10%}
+  .trois .face .num{font-size:9px}
+  .trois .face .nom{font-size:12.5px}
+  .trois .face .mot{font-size:8px;letter-spacing:.06em}
+  .lectures{margin-top:20px;gap:14px}
+  .lecture{padding:16px}
+  .lecture h3{font-size:21px}
+  .lecture p{font-size:17px}
+  .entree{padding:14px}
+  .grille{grid-template-columns:repeat(3,1fr);gap:10px}
+  .grille .face .nom{font-size:12.5px}.grille .face .mot{font-size:8px;letter-spacing:.06em}.grille .face .num{font-size:9px}
+  #fenetre{--wFen:min(46vw,170px);align-items:flex-start;padding-top:calc(24px + env(safe-area-inset-top))}
+  #fenetre .boite{gap:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01s!important;transition-duration:.01s!important}
+}
+</style>
+</head>
+<body>
+<canvas id="ciel"></canvas>
+<main>
+
+  <!-- ACCUEIL -->
+  <section class="ecran actif" id="accueil">
+    <h1>LUEURS</h1>
+    <svg class="etoile-titre" viewBox="0 0 100 100"><path d="M50 8l7 35 35 7-35 7-7 35-7-35-35-7 35-7z" fill="currentColor"/></svg>
+    <p class="sous">Pose ta question. Une carte s’allume.</p>
+    <div class="choix-tirage">
+      <button class="tuile" data-mode="1">
+        <div class="mini"><i></i></div>
+        <b>Une lueur</b>
+        <span>Une seule carte, pour une question précise ou le message du jour.</span>
+      </button>
+      <button class="tuile" data-mode="3">
+        <div class="mini"><i></i><i></i><i></i></div>
+        <b>Trois lueurs</b>
+        <span>Où tu en es, ce qui te retient, ce qui t’éclaire. Pour une situation qui demande du recul.</span>
+      </button>
+    </div>
+    <div class="rangee">
+      <button class="btn discret" data-aller="carnet">📖 Mon carnet</button>
+      <button class="btn discret" data-aller="jeu">✦ Les 44 cartes</button>
+    </div>
+    <p class="petit avertissement">Les cartes ne prédisent rien. Elles posent un autre regard sur ta question :
+      c’est toi qui fais le lien entre ce qu’elles disent et ce que tu vis.</p>
+  </section>
+
+  <!-- QUESTION -->
+  <section class="ecran" id="question">
+    <button class="lien retour" data-aller="accueil">← Accueil</button>
+    <h2>Qu’est-ce qui t’habite en ce moment ?</h2>
+    <p class="petit">Écris ta question, ou garde-la simplement en tête.</p>
+    <div class="zone-question">
+      <div class="themes" id="themes"></div>
+      <textarea id="champ-question" maxlength="400" placeholder="Par exemple : comment avancer dans ce projet qui me fait peur ?"></textarea>
+      <div class="rangee"><button class="btn plein" id="vers-souffle">Je suis prêt</button></div>
+    </div>
+  </section>
+
+  <!-- SOUFFLE -->
+  <section class="ecran" id="souffle">
+    <h2>Un souffle avant de tirer</h2>
+    <div class="bulle-zone"><div class="bulle" id="bulle"></div></div>
+    <p id="consigne-souffle"></p>
+    <div class="rangee"><button class="lien" id="passer-souffle">Passer</button></div>
+  </section>
+
+  <!-- TIRAGE -->
+  <section class="ecran" id="tirage">
+    <button class="lien retour" data-aller="accueil">← Accueil</button>
+    <h2 id="titre-tirage">Choisis ta carte</h2>
+    <p id="question-rappel"></p>
+    <div class="eventail" id="eventail"></div>
+    <p class="compteur" id="compteur"></p>
+  </section>
+
+  <!-- RÉVÉLATION -->
+  <section class="ecran" id="revelation">
+    <button class="lien retour" data-aller="accueil">← Accueil</button>
+    <h2>Ta réponse</h2>
+    <p id="question-rappel2" class="sous"></p>
+    <div class="emplacements" id="emplacements"></div>
+    <p class="indice" id="indice">Touche la carte pour la retourner.</p>
+    <div class="lectures" id="lectures"></div>
+    <div class="note-zone" id="note-zone" hidden>
+      <label for="note">Ce que j’en retiens (gardé dans ton carnet) :</label>
+      <textarea id="note" placeholder="Une phrase, une décision, une intuition…"></textarea>
+      <div class="sauve" id="sauve"></div>
+      <div class="rangee">
+        <button class="btn plein" id="nouveau">Poser une autre question</button>
+        <button class="btn discret" data-aller="carnet">📖 Mon carnet</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CARNET -->
+  <section class="ecran" id="carnet">
+    <button class="lien retour" data-aller="accueil">← Accueil</button>
+    <h2>Mon carnet</h2>
+    <p class="petit">Tes questions et les cartes tirées restent dans ce navigateur, sur cet appareil.</p>
+    <div id="liste-carnet"></div>
+  </section>
+
+  <!-- JEU COMPLET -->
+  <section class="ecran" id="jeu">
+    <button class="lien retour" data-aller="accueil">← Accueil</button>
+    <h2>Les 44 cartes</h2>
+    <p class="petit">Touche une carte pour lire son message.</p>
+    <div class="grille" id="grille"></div>
+  </section>
+</main>
+
+<div id="fenetre"><div class="boite" id="fenetre-boite"></div></div>
+
+<script>
+"use strict";
+/* ---------- Dessins des cartes (trait, viewBox 100×100) ---------- */
+function rayons(cx,cy,r1,r2,n,a0,a1){
+  let d="";
+  for(let i=0;i<n;i++){
+    const a=(a0+(a1-a0)*(n===1?0.5:i/(n-1)))*Math.PI/180;
+    d+=`M${(cx+r1*Math.cos(a)).toFixed(1)} ${(cy+r1*Math.sin(a)).toFixed(1)}L${(cx+r2*Math.cos(a)).toFixed(1)} ${(cy+r2*Math.sin(a)).toFixed(1)}`;
+  }
+  return `<path d="${d}"/>`;
+}
+function spirale(){
+  let d="",t=0;
+  for(let i=0;i<=200;i++){t=i/200*5.2*Math.PI;const r=2+t*2.05;
+    d+=(i?"L":"M")+(50+r*Math.cos(t)).toFixed(1)+" "+(50+r*Math.sin(t)).toFixed(1);}
+  return `<path d="${d}"/>`;
+}
+function etoile(cx,cy,R,r,n){
+  let d="";
+  for(let i=0;i<n*2;i++){const a=-Math.PI/2+i*Math.PI/n,rr=i%2?r:R;
+    d+=(i?"L":"M")+(cx+rr*Math.cos(a)).toFixed(1)+" "+(cy+rr*Math.sin(a)).toFixed(1);}
+  return d+"z";
+}
+function petales(){
+  let s="";for(let a=0;a<360;a+=60)s+=`<ellipse cx="50" cy="31" rx="8" ry="15" transform="rotate(${a} 50 50)"/>`;
+  return s+`<circle cx="50" cy="50" r="6"/>`;
+}
+const DESSINS={
+  aube:`<path d="M10 66H90"/><path d="M30 66a20 20 0 0 1 40 0"/>${rayons(50,66,26,36,7,195,345)}<path d="M24 76H76M36 85H64" opacity=".55"/>`,
+  graine:`<path d="M50 84c-10 0-16-7-16-15s8-13 16-13 16 5 16 13-6 15-16 15z"/><path d="M50 56V30"/><path d="M50 40c-9-1-15-8-15-16 9 0 15 7 15 16zM50 34c7-1 13-6 13-14-8 0-13 6-13 14z"/><path d="M16 90H84" opacity=".5"/>`,
+  pont:`<path d="M8 62H92"/><path d="M18 62a32 28 0 0 1 64 0"/><path d="M30 44V62M40 37V62M50 34V62M60 37V62M70 44V62"/><path d="M10 76c10-4 20 4 30 0s20-4 30 0 14 3 20 0" opacity=".55"/>`,
+  cle:`<circle cx="32" cy="50" r="13"/><circle cx="32" cy="50" r="4.5"/><path d="M45 50H86M74 50v11M82 50v8"/>`,
+  plume:`<path d="M28 84C30 54 48 28 78 16c2 26-14 50-50 68z"/><path d="M28 84L66 32"/><path d="M42 64l-9-3M49 55l-9-5M56 46l-8-6M50 64l10 1M57 54l11-1M63 44l10-3" opacity=".65"/>`,
+  vague:`<path d="M10 36c8-8 16-8 24 0s16 8 24 0 16-8 24 0 8 4 8 4"/><path d="M10 52c8-8 16-8 24 0s16 8 24 0 16-8 24 0 8 4 8 4"/><path d="M10 68c8-8 16-8 24 0s16 8 24 0 16-8 24 0 8 4 8 4"/>`,
+  montagne:`<path d="M8 80L38 32l14 22 10-15 30 41z"/><path d="M30 45l8 5 7-6M57 46l5 3 4-4" opacity=".7"/><circle cx="76" cy="22" r="5"/>`,
+  spirale:spirale(),
+  lanterne:`<path d="M43 20h14M50 13v7"/><path d="M38 28h24l-4 6v28l4 6H38l4-6V34z"/><path d="M50 39c-5 6-5 11 0 15 5-4 5-9 0-15z"/><path d="M24 48h-8M84 48h-8M28 32l-6-4M72 32l6-4M28 64l-6 4M72 64l6 4" opacity=".6"/>`,
+  porte:`<path d="M32 84V40a18 18 0 0 1 36 0v44z"/><path d="M16 84H84"/><circle cx="60" cy="62" r="2"/><path d="M42 84L30 94M58 84l12 10" opacity=".45"/>${rayons(50,40,24,32,5,210,330)}`,
+  coeur:`<path d="M50 80C26 63 16 50 16 37a15 15 0 0 1 34-6 15 15 0 0 1 34 6c0 13-10 26-34 43z"/><path d="M50 62C40 55 36 49 36 43a7 7 0 0 1 14-2 7 7 0 0 1 14 2c0 6-4 12-14 19z" opacity=".5"/>`,
+  ancre:`<circle cx="50" cy="20" r="6"/><path d="M50 26v56M36 37h28"/><path d="M20 60c2 15 15 22 30 22s28-7 30-22"/><path d="M20 60l-4 7M20 60l7 2M80 60l4 7M80 60l-7 2"/>`,
+  oiseau:`<path d="M14 56q17-17 36 2q19-19 36-2"/><path d="M56 32q7-7 14 1q7-8 14-1" opacity=".7"/><path d="M22 78q5-5 10 0q5-5 10 0" opacity=".5"/>`,
+  flamme:`<path d="M50 86c-14 0-22-10-22-22 0-16 14-22 14-40 10 8 12 16 10 26 6-4 8-10 8-15 8 8 12 18 12 29 0 12-8 22-22 22z"/><path d="M50 86c-6 0-10-5-10-10 0-8 8-10 10-18 4 6 10 10 10 18 0 5-4 10-10 10z"/>`,
+  chemin:`<path d="M10 34H90" opacity=".5"/><circle cx="70" cy="22" r="5"/><path d="M22 92C40 76 64 72 56 58S38 44 48 34"/><path d="M52 92C66 78 82 72 72 58S56 44 54 34"/><path d="M38 90c14-12 30-16 24-30s-12-16-8-26" stroke-dasharray="4 5" opacity=".6"/>`,
+  miroir:`<ellipse cx="50" cy="40" rx="21" ry="27"/><ellipse cx="50" cy="40" rx="14" ry="20" opacity=".45"/><path d="M50 67v19M40 86h20"/><path d="M41 32l7-7M43 42l11-11" opacity=".6"/>`,
+  fil:`<circle cx="42" cy="52" r="21"/><path d="M24 44c10 4 23 2 34-7M22 56c13 2 27-2 38-13M28 68c11-2 21-9 30-20" opacity=".7"/><path d="M62 60c10 8 14 16 26 13"/>`,
+  oeil:`<path d="M10 50c10-16 25-25 40-25s30 9 40 25c-10 16-25 25-40 25S20 66 10 50z"/><circle cx="50" cy="50" r="13"/><circle cx="50" cy="50" r="4.5" fill="currentColor"/>${rayons(50,50,32,40,5,235,305)}`,
+  fleur:petales()+`<path d="M50 70v20" opacity=".6"/>`,
+  nid:`<ellipse cx="40" cy="47" rx="7.5" ry="9.5"/><ellipse cx="57" cy="46" rx="7.5" ry="9.5"/><path d="M16 56h68"/><path d="M18 56c4 18 20 26 32 26s28-8 32-26"/><path d="M22 64c18 4 38 4 56 0M28 72c14 3 30 3 44 0" opacity=".6"/>`,
+  boussole:`<circle cx="50" cy="50" r="31"/><circle cx="50" cy="50" r="24" opacity=".4"/><path d="M50 24l7 26-7 26-7-26z"/><path d="M50 24l7 26H43z" fill="currentColor" opacity=".85"/><path d="M50 12v7M50 81v7M12 50h7M81 50h7"/>`,
+  sablier:`<path d="M30 14h40M30 86h40"/><path d="M36 14c0 18 14 25 14 36S36 68 36 86M64 14c0 18-14 25-14 36s14 18 14 36"/><path d="M41 80c3-7 6-9 9-9s6 2 9 9z" fill="currentColor" opacity=".55"/><path d="M50 52v18" stroke-dasharray="2 4"/>`,
+  maison:`<path d="M18 48L50 20l32 28"/><path d="M27 41v41h46V41"/><path d="M43 82V62h14v20"/><rect x="59" y="49" width="9" height="9"/><path d="M64 32v-9h7v15"/>`,
+  pluie:`<path d="M27 52a12 12 0 0 1 4-24 17 17 0 0 1 32-4 13 13 0 0 1 11 28z"/><path d="M34 62l-4 10M48 62l-4 10M62 62l-4 10M41 78l-3 8M55 78l-3 8"/>`,
+  papillon:`<path d="M50 32v42"/><path d="M50 42C40 22 16 20 16 35s18 19 34 11"/><path d="M50 42c10-20 34-22 34-7S66 54 50 46"/><path d="M50 52c-10 0-25 6-23 17s17 5 23-9M50 52c10 0 25 6 23 17s-17 5-23-9"/><path d="M50 32l-6-11M50 32l6-11"/>`,
+  phare:`<path d="M42 84l4-48h8l4 48z"/><path d="M40 36h20M44 36v-8h12v8M45 28l5-7 5 7"/><path d="M46 50h8M45 64h10" opacity=".6"/><path d="M58 32L90 22M58 32l32 6M42 32L10 22M42 32L10 38" opacity=".65"/><path d="M18 84h64"/>`,
+  enso:`<path d="M66 21A31 31 0 1 0 80 46" stroke-width="6"/>`,
+  cairn:`<ellipse cx="50" cy="76" rx="23" ry="8"/><ellipse cx="50" cy="60" rx="16" ry="7"/><ellipse cx="51" cy="46" rx="11" ry="6"/><ellipse cx="49" cy="34" rx="7" ry="5"/><path d="M14 86h72" opacity=".5"/>`,
+  bougie:`<circle cx="50" cy="28" r="17" opacity=".3"/><rect x="40" y="46" width="20" height="36" rx="2"/><path d="M50 46v-6"/><path d="M50 40c-7-6-5-15 0-21 5 6 7 15 0 21z"/><path d="M32 82h36"/>`,
+  fenetre:`<path d="M28 80V42a22 22 0 0 1 44 0v38z"/><path d="M50 20v60M28 52h44"/><path d="M18 80h64"/><path d="M60 30c4 2 6 6 6 10" opacity=".6"/>`,
+  escalier:`<path d="M12 86h17V70h17V54h17V38h17V22h8"/><path d="M85 13l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/>`,
+  ile:`<path d="M12 68c12-6 26-6 38 0s26 6 38 0"/><path d="M30 66c4-10 12-14 20-14s16 4 20 14"/><path d="M50 52c0-8 2-16 0-24"/><path d="M50 28c-8-5-17-3-21 4M50 28c8-5 17-3 21 4M50 28c-4-7-11-9-15-8M50 28c4-7 11-9 15-8"/><path d="M20 80c8-4 16-4 24 0" opacity=".5"/>`,
+  racines:`<path d="M50 12v38"/><path d="M50 22c-7 2-11 6-12 11M50 28c7 0 11 3 13 8"/><path d="M12 50h76" opacity=".5"/><path d="M50 50c-4 10-14 14-22 26M50 50c4 10 14 14 22 26M50 50v36M40 62c-8 2-14 0-20 4M60 62c8 2 14 0 20 4M45 72c-4 6-4 10-8 14M55 72c4 6 4 10 8 14"/>`,
+  cloche:`<path d="M30 70c4-4 4-10 4-24a16 16 0 0 1 32 0c0 14 0 20 4 24z"/><path d="M24 70h52"/><circle cx="50" cy="77" r="4"/><path d="M50 30v-8"/><path d="M80 42c4 5 4 13 0 18M87 37c7 7 7 21 0 28M20 42c-4 5-4 13 0 18M13 37c-7 7-7 21 0 28" opacity=".6"/>`,
+  noeud:(()=>{let d="";for(let i=0;i<=240;i++){const t=i/240*2*Math.PI;
+    d+=(i?"L":"M")+(50+11*(Math.sin(t)+2*Math.sin(2*t))).toFixed(1)+" "+(46+11*(Math.cos(t)-2*Math.cos(2*t))).toFixed(1)}
+    return `<path d="${d}z"/>`})(),
+  etoile:`<path d="${etoile(50,50,34,11,4)}"/><path d="${etoile(50,50,20,8,4)}" transform="rotate(45 50 50)" opacity=".55"/><circle cx="20" cy="22" r="1.8" fill="currentColor"/><circle cx="82" cy="78" r="1.8" fill="currentColor"/><circle cx="80" cy="20" r="1.2" fill="currentColor"/>`,
+  lune:`<path d="M60 16a34 34 0 1 0 22 54A28 28 0 0 1 60 16z"/><path d="${etoile(76,30,6,2,4)}"/><circle cx="66" cy="50" r="1.6" fill="currentColor"/>`,
+  riviere:`<path d="M30 10c22 14-12 27 8 41s-10 25 6 39"/><path d="M58 10c22 14-12 27 8 41s-10 25 6 39"/><path d="M14 60l10-4 4 6zM78 28l8-3 3 5z" opacity=".7"/><path d="M48 30c3 2 3 5 1 7M46 64c3 2 3 5 1 7" opacity=".5"/>`,
+  arbre:`<circle cx="50" cy="36" r="23"/><path d="M50 86V50M50 64l-10-8M50 57l10-10"/><path d="M50 86c-6 2-13 2-19 0M50 86c6 2 13 2 19 0"/>`,
+  masque:`<path d="M16 34c10-7 24-7 34 0 10-7 24-7 34 0 0 22-10 36-34 36S16 56 16 34z"/><path d="M27 43c4-4 11-4 15 0M58 43c4-4 11-4 15 0"/><path d="M42 58c4 3 12 3 16 0"/>`,
+  lettre:`<rect x="16" y="28" width="68" height="46" rx="3"/><path d="M16 30l34 26 34-26"/><circle cx="50" cy="57" r="7"/><path d="M50 60s-4-3-4-5a2 2 0 0 1 4-1 2 2 0 0 1 4 1c0 2-4 5-4 5z" fill="currentColor" stroke="none"/>`,
+  cerfvolant:`<path d="M60 10l20 24-20 26-20-26z"/><path d="M60 10v50M40 34h40"/><path d="M60 60c-4 10 6 14 0 22s-14 6-22 8"/><path d="M54 72l-7 1 3 5zM44 86l-7-1 2 5z" opacity=".7"/>`,
+  coupe:`<path d="M30 28h40c0 22-8 32-20 32S30 50 30 28z"/><path d="M50 60v17M36 80h28"/><path d="M33 36h34" opacity=".5"/><path d="M44 20c0-4 4-4 4-8M55 20c0-4 4-4 4-8" opacity=".6"/>`,
+  bouclier:`<path d="M50 12l31 10v22c0 21-14 34-31 42-17-8-31-21-31-42V22z"/><path d="M50 25v50M33 44h34" opacity=".55"/>`
+};
+
+/* ---------- Les 44 cartes ---------- */
+const CARTES=[
+ {d:"aube",nom:"L’Aube",mot:"Recommencer",h:42,
+  m:"Quelque chose peut recommencer, même si tu as l’impression d’avoir raté le départ. L’aube ne demande pas la permission à la nuit : elle arrive doucement, puis d’un coup.",
+  q:"Qu’est-ce que tu recommencerais si personne ne te regardait ?"},
+ {d:"graine",nom:"La Graine",mot:"Patience",h:95,
+  m:"Ce que tu as semé travaille déjà, sous la surface, là où tu ne vois rien. L’arroser dix fois par jour ne le fera pas pousser plus vite. Laisse le temps faire sa part.",
+  q:"Qu’as-tu planté récemment que tu voudrais déjà récolter ?"},
+ {d:"pont",nom:"Le Pont",mot:"Relier",h:200,
+  m:"Entre toi et ce que tu cherches, il manque peut-être juste un pont : une phrase, un appel, un premier pas. Les ponts se construisent des deux côtés, mais quelqu’un doit poser la première pierre.",
+  q:"Vers qui, ou vers quoi, as-tu envie de tendre la main ?"},
+ {d:"cle",nom:"La Clé",mot:"Simplicité",h:48,
+  m:"La réponse est plus simple que tu ne le crains. Tu la tiens peut-être déjà, mais tu cherches une porte compliquée. Essaie d’abord la plus évidente.",
+  q:"Et si la solution la plus simple était la bonne ?"},
+ {d:"plume",nom:"La Plume",mot:"Légèreté",h:190,
+  m:"Tu portes plus que nécessaire. Certaines choses peuvent être posées, au moins pour aujourd’hui. La légèreté n’est pas de l’insouciance : c’est garder tes forces pour l’essentiel.",
+  q:"Qu’est-ce que tu pourrais poser, juste pour aujourd’hui ?"},
+ {d:"vague",nom:"La Vague",mot:"Accueillir",h:205,
+  m:"Les émotions arrivent comme des vagues : elles montent, puis retombent. Lutter contre la vague épuise. La laisser passer t’apprend à nager.",
+  q:"Quelle émotion demande à être accueillie plutôt que combattue ?"},
+ {d:"montagne",nom:"La Montagne",mot:"Persévérance",h:250,
+  m:"Le sommet paraît loin parce que tu le regardes, au lieu de regarder ton prochain pas. Une montagne se gravit pas à pas, avec des pauses. Personne ne la monte d’un bond.",
+  q:"Quel est le prochain petit pas, celui de demain matin ?"},
+ {d:"spirale",nom:"La Spirale",mot:"Cycles",h:280,
+  m:"Tu as l’impression de revenir au même endroit ? Regarde mieux : tu repasses par là, mais un étage plus haut. Ce que tu revis, tu ne le vis plus de la même façon.",
+  q:"Que sais-tu aujourd’hui que tu ne savais pas la dernière fois ?"},
+ {d:"lanterne",nom:"La Lanterne",mot:"Un pas à la fois",h:38,
+  m:"Tu n’as pas besoin de voir tout le chemin. Une lanterne n’éclaire que quelques mètres, et cela suffit pour marcher toute la nuit.",
+  q:"Qu’est-ce qui est clair, là, tout de suite, même si le reste ne l’est pas ?"},
+ {d:"porte",nom:"La Porte",mot:"Passage",h:30,
+  m:"Une porte s’ouvre devant toi. Elle te demande seulement de lâcher la poignée de celle d’avant. On ne franchit pas un seuil en marchant à reculons.",
+  q:"Qu’est-ce qui t’attend de l’autre côté, si tu oses entrer ?"},
+ {d:"coeur",nom:"Le Cœur",mot:"Tendresse",h:350,
+  m:"Sois aussi tendre avec toi que tu le serais avec ton meilleur ami. La dureté ne t’a jamais fait grandir aussi bien que la bienveillance.",
+  q:"Que dirais-tu à un ami qui vivrait exactement ce que tu vis ?"},
+ {d:"ancre",nom:"L’Ancre",mot:"Stabilité",h:215,
+  m:"Quand tout bouge, reviens à ce qui ne bouge pas : tes valeurs, ton souffle, les personnes sûres. L’ancre n’empêche pas la tempête ; elle t’empêche de dériver.",
+  q:"Qu’est-ce qui reste stable en toi, quoi qu’il arrive ?"},
+ {d:"oiseau",nom:"L’Oiseau",mot:"Liberté",h:190,
+  m:"Tu as plus de liberté que tu ne t’en accordes. Certaines cages n’ont même pas de porte fermée : seulement l’habitude d’y rester.",
+  q:"Qu’est-ce qui t’empêche vraiment de prendre ton envol ?"},
+ {d:"flamme",nom:"La Flamme",mot:"Élan",h:18,
+  m:"Il y a un feu en toi qui ne demande qu’un peu d’air. Ce qui te passionne n’est pas un caprice : c’est une direction.",
+  q:"Qu’est-ce qui te fait oublier l’heure ?"},
+ {d:"chemin",nom:"Le Chemin",mot:"Direction",h:60,
+  m:"Tu n’as pas à trouver le chemin parfait, seulement celui qui te ressemble. Les détours aussi font partie du voyage, et ils t’apprennent souvent plus que la ligne droite.",
+  q:"Lequel des chemins te ressemble le plus, en toute honnêteté ?"},
+ {d:"miroir",nom:"Le Miroir",mot:"Lucidité",h:260,
+  m:"Ce qui te touche si fort chez les autres parle peut-être un peu de toi. Regarde sans te juger : un miroir montre, il ne condamne pas.",
+  q:"Qu’est-ce que cette situation te montre de toi ?"},
+ {d:"fil",nom:"Le Fil",mot:"Lien",h:330,
+  m:"Un fil te relie à des personnes, même quand la solitude pèse. Tire doucement dessus : quelqu’un, à l’autre bout, le sentira.",
+  q:"À qui pourrais-tu donner des nouvelles aujourd’hui ?"},
+ {d:"oeil",nom:"L’Œil",mot:"Changer de regard",h:175,
+  m:"Change d’angle. La même situation, vue d’un autre endroit, n’est plus tout à fait la même. Il y a un détail que tu n’as pas encore remarqué.",
+  q:"Comment verrais-tu tout cela dans dix ans ?"},
+ {d:"fleur",nom:"La Fleur",mot:"Éclore",h:320,
+  m:"Tu es en train de t’ouvrir, même si cela fait un peu peur. Une fleur ne se compare pas à celle d’à côté : elle fleurit à son rythme.",
+  q:"Qu’est-ce qui, en toi, demande à éclore ?"},
+ {d:"nid",nom:"Le Nid",mot:"Prendre soin",h:32,
+  m:"Fais de ton quotidien un endroit doux. Un nid se construit brindille après brindille : un vrai repas, une bonne nuit, un coin rangé, un moment calme.",
+  q:"Quelle petite chose rendrait ton quotidien plus doux ?"},
+ {d:"boussole",nom:"La Boussole",mot:"Valeurs",h:165,
+  m:"Quand tu hésites, demande-toi ce qui compte vraiment pour toi. Ta boussole intérieure indique toujours le même nord, même dans le brouillard.",
+  q:"Quelle valeur veux-tu honorer dans ce choix ?"},
+ {d:"sablier",nom:"Le Sablier",mot:"Le bon moment",h:40,
+  m:"Ce n’est peut-être pas encore le moment… ou peut-être que si. Le temps qui passe n’est pas perdu s’il te prépare. Mais il ne doit pas devenir une cachette.",
+  q:"Attends-tu le bon moment, ou te caches-tu derrière lui ?"},
+ {d:"maison",nom:"La Maison",mot:"Appartenir",h:25,
+  m:"Tu as le droit d’avoir ta place, sans devoir la mériter à chaque instant. Il existe des lieux et des personnes auprès desquels tu es chez toi.",
+  q:"Où, et avec qui, te sens-tu vraiment chez toi ?"},
+ {d:"pluie",nom:"La Pluie",mot:"Laisser couler",h:220,
+  m:"Les larmes et la pluie lavent. Ce qui est triste a le droit de couler. Après l’averse, l’air est toujours plus clair.",
+  q:"Qu’est-ce qui a besoin d’être pleuré pour pouvoir passer ?"},
+ {d:"papillon",nom:"Le Papillon",mot:"Transformation",h:290,
+  m:"Tu changes, et il est normal que ce soit inconfortable. Le cocon n’est pas une prison : c’est un atelier.",
+  q:"Qui es-tu en train de devenir ?"},
+ {d:"phare",nom:"Le Phare",mot:"Rayonner",h:10,
+  m:"Ta présence aide d’autres personnes plus que tu ne le crois. Un phare ne court pas après les bateaux : il lui suffit de rester allumé.",
+  q:"À qui ta présence fait-elle du bien sans que tu le saches ?"},
+ {d:"enso",nom:"Le Cercle",mot:"Imparfait et complet",h:0,
+  m:"Ce n’est pas parfait, et c’est complet quand même. Un cercle tracé d’un seul geste vaut mieux que le cercle parfait qu’on n’ose jamais tracer.",
+  q:"Qu’est-ce que tu pourrais terminer, même imparfaitement ?"},
+ {d:"cairn",nom:"Les Pierres",mot:"Équilibre",h:140,
+  m:"L’équilibre n’est pas une position, c’est un ajustement permanent. Pose une pierre, observe, ajuste. Rien ne t’oblige à tout porter du même côté.",
+  q:"Quel côté de ta vie pèse trop lourd en ce moment ?"},
+ {d:"bougie",nom:"La Bougie",mot:"Se ressourcer",h:35,
+  m:"Prends soin de ta flamme : on n’éclaire personne en brûlant par les deux bouts. Te reposer n’est pas une faiblesse, c’est ce qui te permet de durer.",
+  q:"Qu’est-ce qui te recharge vraiment ?"},
+ {d:"fenetre",nom:"La Fenêtre",mot:"Ouverture",h:185,
+  m:"Ouvre une fenêtre : une idée neuve, une rencontre, un livre, une rue que tu ne prends jamais. L’air frais change la pièce sans toucher aux murs.",
+  q:"Quelle nouveauté, même minuscule, pourrais-tu laisser entrer ?"},
+ {d:"escalier",nom:"L’Escalier",mot:"Étapes",h:270,
+  m:"Tu n’as pas à sauter tout l’escalier. Une marche à la fois, c’est encore monter. Et tu as le droit de t’asseoir sur une marche pour souffler.",
+  q:"Quelle est la marche suivante, seulement celle-là ?"},
+ {d:"ile",nom:"L’Île",mot:"Solitude choisie",h:170,
+  m:"Un peu de solitude te ferait du bien. Ce n’est pas fuir : c’est revenir à toi pour mieux revenir aux autres ensuite.",
+  q:"Quand as-tu passé un vrai moment avec toi-même, sans écran ni obligation ?"},
+ {d:"racines",nom:"Les Racines",mot:"Héritage",h:28,
+  m:"Ce qui te vient de ta famille et de ton histoire peut te nourrir. Tu peux garder ce qui t’enracine et laisser ce qui t’enchaîne.",
+  q:"Qu’as-tu reçu que tu veux garder ? Et que veux-tu laisser ?"},
+ {d:"cloche",nom:"La Cloche",mot:"Intuition",h:50,
+  m:"Une petite voix te dit quelque chose depuis un moment. Fais silence un instant et écoute-la jusqu’au bout, sans l’interrompre.",
+  q:"Que te dit ton intuition, si tu la laisses finir sa phrase ?"},
+ {d:"noeud",nom:"Le Nœud",mot:"Démêler",h:300,
+  m:"C’est emmêlé, mais pas impossible. Un nœud se défait en tirant doucement, un fil après l’autre, jamais en tirant fort sur tout à la fois.",
+  q:"Quel est le premier fil à démêler ?"},
+ {d:"etoile",nom:"L’Étoile",mot:"Espoir",h:240,
+  m:"Même dans la nuit la plus noire, il y a des étoiles. L’espoir n’est pas de la naïveté : c’est une décision que l’on reprend chaque jour.",
+  q:"Qu’est-ce qui te donne de l’espoir, même un tout petit peu ?"},
+ {d:"lune",nom:"La Lune",mot:"Laisser mûrir",h:235,
+  m:"Tout n’a pas besoin d’être compris tout de suite. Certaines choses se révèlent dans la pénombre, quand on arrête de les forcer.",
+  q:"Que peux-tu laisser mûrir sans réponse, pour l’instant ?"},
+ {d:"riviere",nom:"La Rivière",mot:"Contourner",h:195,
+  m:"La rivière contourne les rochers sans se battre contre eux, et elle arrive quand même à la mer. Tu peux avancer sans tout affronter de face.",
+  q:"Quel obstacle pourrais-tu contourner plutôt que forcer ?"},
+ {d:"arbre",nom:"L’Arbre",mot:"Grandir",h:110,
+  m:"Plus un arbre monte haut, plus ses racines vont profond. Ta croissance a besoin de temps pour s’ancrer : ce qui pousse trop vite casse au premier vent.",
+  q:"Dans quoi veux-tu t’ancrer pour grandir ?"},
+ {d:"masque",nom:"Le Masque",mot:"Authenticité",h:275,
+  m:"Tu n’as pas à jouer un rôle pour qu’on t’aime. Les bonnes personnes préfèrent ton vrai visage, même fatigué, même hésitant.",
+  q:"Avec qui pourrais-tu baisser un peu le masque ?"},
+ {d:"lettre",nom:"La Lettre",mot:"Dire",h:15,
+  m:"Il y a quelque chose à dire, et le garder pour toi te pèse. Les mots justes n’ont pas besoin d’être parfaits : ils ont besoin d’être sincères.",
+  q:"Qu’aimerais-tu dire, et à qui ?"},
+ {d:"cerfvolant",nom:"Le Cerf-volant",mot:"Jouer",h:55,
+  m:"Tu prends peut-être tout un peu trop au sérieux. Jouer n’est pas une perte de temps : c’est là que l’imagination respire et que les idées arrivent.",
+  q:"Quand as-tu joué pour la dernière fois, sans but ?"},
+ {d:"coupe",nom:"La Coupe",mot:"Gratitude",h:45,
+  m:"Ta coupe est plus pleine que tu ne le penses. La gratitude ne nie pas les problèmes : elle remet simplement de la lumière à côté d’eux.",
+  q:"Quelles sont les trois choses qui ont été bonnes aujourd’hui ?"},
+ {d:"bouclier",nom:"Le Bouclier",mot:"Poser ses limites",h:225,
+  m:"Dire non à quelque chose, c’est dire oui à autre chose. Tes limites ne sont pas des murs contre les autres : elles protègent ce qui compte pour toi.",
+  q:"À quoi aimerais-tu dire non ?"}
+];
+CARTES.forEach((c,i)=>c.id=i);
+const POSITIONS3=["Où tu en es","Ce qui te retient","Ce qui t’éclaire"];
+const THEMES=["Moi","Amour","Famille","Amitié","Travail","Un choix","Santé","Autre"];
+
+/* ---------- Outils ---------- */
+const $=s=>document.querySelector(s);
+function aleatoire(n){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}
+function melanger(t){t=t.slice();for(let i=t.length-1;i>0;i--){const j=aleatoire(i+1);[t[i],t[j]]=[t[j],t[i]]}return t}
+function romain(n){const v=[[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];let s="";for(const[a,b]of v)while(n>=a){s+=b;n-=a}return s}
+function echapper(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function svgDessin(c,classe=""){return `<svg viewBox="0 0 100 100" class="glyphe ${classe}">${DESSINS[c.d]}</svg>`}
+function htmlFace(c){
+  return `<div class="face" style="--teinte:hsla(${c.h},70%,78%,.75);--teinte-clair:hsla(${c.h},90%,94%,1)">
+    <div class="num">${romain(c.id+1)}</div>
+    <div class="medaillon">${svgDessin(c)}</div>
+    <div><div class="nom">${c.nom}</div><div class="mot">${c.mot}</div></div>
+  </div>`;
+}
+const SVG_DOS=(()=>{
+  let pts="";for(let i=0;i<26;i++){const x=6+((i*37)%88),y=6+((i*53)%138);pts+=`<circle cx="${x}" cy="${y}" r="${i%5?0.7:1.3}" fill="#f3d38a" opacity="${i%3?0.5:0.9}"/>`}
+  return `<svg viewBox="0 0 100 150" preserveAspectRatio="none">${pts}
+  <rect x="7" y="7" width="86" height="136" rx="6" fill="none" stroke="#e7b85c" stroke-opacity=".5"/>
+  <circle cx="50" cy="75" r="22" fill="none" stroke="#f3d38a" stroke-opacity=".55"/>
+  <circle cx="50" cy="75" r="30" fill="none" stroke="#f3d38a" stroke-opacity=".25"/>
+  <path d="${etoile(50,75,17,4,4)}" fill="#f3d38a"/></svg>`;
+})();
+function htmlDos(){return `<div class="dos">${SVG_DOS}</div>`}
+
+/* ---------- Voix (synthèse du navigateur, Vivienne si disponible) ---------- */
+let voixChoisie=null;
+function choisirVoix(){
+  if(!("speechSynthesis" in window))return;
+  const v=speechSynthesis.getVoices().filter(x=>/^fr/i.test(x.lang));
+  voixChoisie=v.find(x=>/vivienne/i.test(x.name))||v.find(x=>/natural|online/i.test(x.name)&&/fr-FR/i.test(x.lang))||v.find(x=>/google/i.test(x.name)&&/fr-FR/i.test(x.lang))||v.find(x=>/fr-FR/i.test(x.lang))||v[0]||null;
+}
+if("speechSynthesis" in window){choisirVoix();speechSynthesis.onvoiceschanged=choisirVoix}
+let boutonParlant=null;
+function lire(c,bouton,position){
+  if(!("speechSynthesis" in window)){alert("La lecture à voix haute n’est pas disponible dans ce navigateur.");return}
+  const dejaCeBouton=boutonParlant===bouton;
+  speechSynthesis.cancel();
+  if(boutonParlant){boutonParlant.classList.remove("parle");boutonParlant.textContent="🔊 Écouter"}
+  boutonParlant=null;
+  if(dejaCeBouton)return;
+  const texte=(position?position+". ":"")+c.nom+". "+c.mot+". "+c.m+" … "+c.q;
+  const u=new SpeechSynthesisUtterance(texte);
+  u.lang="fr-FR";if(voixChoisie)u.voice=voixChoisie;u.rate=.93;u.pitch=1;
+  u.onend=u.onerror=()=>{if(boutonParlant===bouton){bouton.classList.remove("parle");bouton.textContent="🔊 Écouter";boutonParlant=null}};
+  bouton.classList.add("parle");bouton.textContent="■ Arrêter";boutonParlant=bouton;
+  speechSynthesis.speak(u);
+}
+function htmlLecture(c,position){
+  return `<div class="lecture">
+    <div class="tete"><h3>${c.nom}<small>${position?echapper(position)+" · ":""}${c.mot}</small></h3>
+    <button class="ecouter" data-lire="${c.id}" data-pos="${position?echapper(position):""}">🔊 Écouter</button></div>
+    <p>${c.m}</p>
+    <p class="q">${c.q}</p>
+  </div>`;
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-lire]");
+  if(b){lire(CARTES[+b.dataset.lire],b,b.dataset.pos||"")}
+});
+
+/* ---------- Carnet (localStorage) ---------- */
+const CLE="lueurs.carnet.v1";
+function lireCarnet(){try{return JSON.parse(localStorage.getItem(CLE))||[]}catch(e){return []}}
+function ecrireCarnet(t){try{localStorage.setItem(CLE,JSON.stringify(t))}catch(e){}}
+
+/* ---------- Navigation ---------- */
+function aller(id){
+  if("speechSynthesis" in window)speechSynthesis.cancel();
+  if(boutonParlant){boutonParlant.classList.remove("parle");boutonParlant=null}
+  clearTimeout(minuterieSouffle);
+  document.querySelectorAll(".ecran").forEach(s=>s.classList.toggle("actif",s.id===id));
+  window.scrollTo({top:0});
+  if(id==="carnet")afficherCarnet();
+  if(id==="jeu")afficherJeu();
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-aller]");if(b)aller(b.dataset.aller)});
+
+/* ---------- Partie ---------- */
+const partie={mode:1,question:"",theme:"",tirees:[],paquet:[],entree:null};
+
+document.querySelectorAll(".tuile").forEach(t=>t.addEventListener("click",()=>{
+  partie.mode=+t.dataset.mode;
+  aller("question");
+  setTimeout(()=>$("#champ-question").focus(),300);
+}));
+$("#themes").innerHTML=THEMES.map(t=>`<button class="theme" data-theme="${t}">${t}</button>`).join("");
+$("#themes").addEventListener("click",e=>{
+  const b=e.target.closest(".theme");if(!b)return;
+  const on=!b.classList.contains("on");
+  document.querySelectorAll(".theme").forEach(x=>x.classList.remove("on"));
+  if(on)b.classList.add("on");
+  partie.theme=on?b.dataset.theme:"";
+});
+$("#vers-souffle").addEventListener("click",()=>{
+  partie.question=$("#champ-question").value.trim();
+  souffle();
+});
+
+/* Souffle : une inspiration, une expiration */
+let minuterieSouffle=0;
+function souffle(){
+  aller("souffle");
+  const b=$("#bulle"),c=$("#consigne-souffle");
+  b.classList.remove("grand");c.textContent="";
+  minuterieSouffle=setTimeout(()=>{
+    c.textContent="Inspire…";b.classList.add("grand");
+    minuterieSouffle=setTimeout(()=>{
+      c.textContent="Expire…";b.classList.remove("grand");
+      minuterieSouffle=setTimeout(tirage,4200);
+    },4200);
+  },500);
+}
+$("#passer-souffle").addEventListener("click",()=>{clearTimeout(minuterieSouffle);tirage()});
+
+/* Tirage : l'éventail */
+const NB_EVENTAIL=22;
+function tirage(){
+  aller("tirage");
+  partie.tirees=[];
+  partie.paquet=melanger(CARTES.map(c=>c.id));
+  $("#titre-tirage").textContent=partie.mode===1?"Choisis ta carte":"Choisis trois cartes";
+  $("#question-rappel").textContent=partie.question?"« "+partie.question+" »":"";
+  majCompteur();
+  const ev=$("#eventail");
+  ev.innerHTML="";
+  for(let i=0;i<NB_EVENTAIL;i++){
+    const d=document.createElement("div");
+    d.className="carte-dos";d.innerHTML=htmlDos();d.dataset.i=i;
+    d.style.transform="rotate(0deg) translateY(0)";
+    d.addEventListener("click",()=>prendre(d));
+    ev.appendChild(d);
+  }
+  requestAnimationFrame(()=>requestAnimationFrame(disposerEventail));
+}
+function disposerEventail(){
+  const ev=$("#eventail"),large=ev.clientWidth;
+  // sur téléphone : deux rangées de 11 cartes, plus faciles à toucher du doigt
+  const rangs=large<640?2:1,parRang=Math.ceil(NB_EVENTAIL/rangs);
+  const cW=large<640?Math.min(96,Math.round(large*0.25)):118,cH=cW*1.55,pivot=cH*2.6;
+  document.documentElement.style.setProperty("--carteW",cW+"px");
+  // angle maximal pour que l'éventail tienne dans la largeur
+  const demi=Math.max(40,large/2-cW*0.62);
+  const tMax=Math.min(Math.asin(Math.min(1,demi/pivot)),(parRang-1)/2*4.4*Math.PI/180);
+  const pas=2*tMax/(parRang-1)*180/Math.PI;
+  const chute=pivot*(1-Math.cos(tMax))*0.8,ecart=cH*0.8;
+  ev.style.height=Math.round(cH+70+chute+(rangs-1)*ecart)+"px";
+  ev.querySelectorAll(".carte-dos").forEach(d=>{
+    const i=+d.dataset.i,rang=Math.floor(i/parRang),k=i%parRang-(parRang-1)/2;
+    d.style.bottom=(40+(rangs-1-rang)*ecart)+"px";
+    d.style.transitionDelay=(Math.abs(k)*25+rang*120)+"ms";
+    d.style.transform=`rotate(${(k*pas).toFixed(2)}deg)`;
+  });
+}
+window.addEventListener("resize",()=>{if($("#tirage").classList.contains("actif"))disposerEventail()});
+function majCompteur(){
+  const reste=partie.mode-partie.tirees.length;
+  $("#compteur").textContent=partie.mode===1?"":(reste>0?`Encore ${reste} carte${reste>1?"s":""}`:"");
+}
+function prendre(d){
+  if(partie.tirees.length>=partie.mode||d.classList.contains("prise"))return;
+  d.classList.add("prise");
+  d.style.transitionDelay="0ms";
+  d.style.transform+=" translateY(-80px)";
+  partie.tirees.push(partie.paquet[+d.dataset.i]);
+  majCompteur();
+  if(partie.tirees.length===partie.mode)setTimeout(revelation,650);
+}
+
+/* Révélation */
+function revelation(){
+  aller("revelation");
+  $("#question-rappel2").textContent=partie.question?"« "+partie.question+" »":"";
+  const empl=$("#emplacements");
+  empl.className="emplacements"+(partie.mode===3?" trois":"");
+  empl.innerHTML=partie.tirees.map((id,i)=>`
+    <div class="emplacement">
+      ${partie.mode===3?`<div class="pos">${POSITIONS3[i]}</div>`:""}
+      <div class="carte" data-k="${i}" style="animation-delay:${i*180}ms">
+        <div class="interieur">${htmlDos()}${htmlFace(CARTES[id])}</div>
+      </div>
+    </div>`).join("");
+  $("#lectures").innerHTML="";
+  $("#note-zone").hidden=true;
+  $("#note").value="";$("#sauve").textContent="";
+  $("#indice").textContent=partie.mode===1?"Touche la carte pour la retourner.":"Touche les cartes, une à une, pour les retourner.";
+  // enregistrement dans le carnet
+  const entree={id:Date.now(),date:new Date().toISOString(),question:partie.question,theme:partie.theme,mode:partie.mode,cartes:partie.tirees.slice(),note:""};
+  const t=lireCarnet();t.unshift(entree);ecrireCarnet(t);
+  partie.entree=entree.id;
+  empl.querySelectorAll(".carte").forEach(c=>c.addEventListener("click",()=>retourner(c)));
+}
+function retourner(el){
+  if(el.classList.contains("retournee"))return;
+  const k=+el.dataset.k;
+  if(partie.mode===3){
+    // dans l'ordre, pour garder le sens de la lecture
+    const avant=[...document.querySelectorAll("#emplacements .carte")].slice(0,k);
+    if(avant.some(x=>!x.classList.contains("retournee"))){
+      $("#indice").textContent="Commence par la carte de gauche : « "+POSITIONS3[avant.findIndex(x=>!x.classList.contains("retournee"))]+" ».";
+      return;
+    }
+  }
+  el.classList.add("retournee");
+  if(navigator.vibrate)try{navigator.vibrate(18)}catch(e){}
+  const c=CARTES[partie.tirees[k]];
+  setTimeout(()=>{
+    $("#lectures").insertAdjacentHTML("beforeend",htmlLecture(c,partie.mode===3?POSITIONS3[k]:""));
+    const toutes=[...document.querySelectorAll("#emplacements .carte")].every(x=>x.classList.contains("retournee"));
+    $("#indice").textContent=toutes?"":"Touche la carte suivante.";
+    if(toutes){$("#note-zone").hidden=false}
+    if(partie.mode===1||toutes===false){}
+  },750);
+}
+let minuterieNote=0;
+$("#note").addEventListener("input",()=>{
+  clearTimeout(minuterieNote);
+  minuterieNote=setTimeout(()=>{
+    const t=lireCarnet(),e=t.find(x=>x.id===partie.entree);
+    if(e){e.note=$("#note").value;ecrireCarnet(t);$("#sauve").textContent="✓ gardé dans ton carnet"}
+  },400);
+});
+$("#nouveau").addEventListener("click",()=>{$("#champ-question").value="";partie.theme="";
+  document.querySelectorAll(".theme").forEach(x=>x.classList.remove("on"));aller("accueil")});
+
+/* ---------- Carnet ---------- */
+function afficherCarnet(){
+  const t=lireCarnet(),zone=$("#liste-carnet");
+  if(!t.length){zone.innerHTML=`<p class="vide">Ton carnet est encore vide. Ta première question l’attend.</p>`;return}
+  zone.innerHTML=t.map(e=>{
+    const d=new Date(e.date);
+    const date=d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+" à "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+    return `<div class="entree" data-id="${e.id}">
+      <div class="date">${date}${e.theme?" · "+echapper(e.theme):""}</div>
+      <div class="qq">${e.question?"« "+echapper(e.question)+" »":"<span style='color:var(--doux)'>Question gardée en tête</span>"}</div>
+      <div class="cartes-mini">${e.cartes.map((id,i)=>{const c=CARTES[id];
+        return `<button class="chip" data-voir="${id}" data-pos="${e.mode===3?POSITIONS3[i]:""}">${svgDessin(c)}${e.mode===3?"<small style='color:var(--doux)'>"+POSITIONS3[i]+" :</small> ":""}${c.nom}</button>`}).join("")}</div>
+      <textarea placeholder="Ce que j’en retiens…">${echapper(e.note||"")}</textarea>
+      <div class="actions"><span class="sauve"></span><button class="suppr">Effacer cette page</button></div>
+    </div>`}).join("");
+  zone.querySelectorAll(".entree").forEach(div=>{
+    const id=+div.dataset.id;let m=0;
+    div.querySelector("textarea").addEventListener("input",ev=>{
+      clearTimeout(m);m=setTimeout(()=>{const t=lireCarnet(),e=t.find(x=>x.id===id);
+        if(e){e.note=ev.target.value;ecrireCarnet(t);div.querySelector(".sauve").textContent="✓ gardé"}},400);
+    });
+    div.querySelector(".suppr").addEventListener("click",()=>{
+      if(!confirm("Effacer cette page du carnet ? Elle ne pourra pas être récupérée."))return;
+      ecrireCarnet(lireCarnet().filter(x=>x.id!==id));afficherCarnet();
+    });
+  });
+}
+
+/* ---------- Jeu complet + fenêtre ---------- */
+function afficherJeu(){
+  const g=$("#grille");if(g.childElementCount)return;
+  g.innerHTML=CARTES.map(c=>`<div class="carte" data-voir="${c.id}">${htmlFace(c)}</div>`).join("");
+}
+document.addEventListener("click",e=>{
+  const v=e.target.closest("[data-voir]");
+  if(v){ouvrirFenetre(CARTES[+v.dataset.voir],v.dataset.pos||"");return}
+  if(e.target.id==="fenetre")fermerFenetre();
+});
+function ouvrirFenetre(c,pos){
+  $("#fenetre-boite").innerHTML=`<div class="carte retournee" style="animation:none"><div class="interieur" style="transform:none">${htmlFace(c)}</div></div>
+    <div style="flex:1;min-width:260px">${htmlLecture(c,pos)}<div class="rangee"><button class="btn discret" id="fermer">Fermer</button></div></div>`;
+  $("#fenetre").classList.add("ouverte");
+  $("#fermer").addEventListener("click",fermerFenetre);
+}
+function fermerFenetre(){$("#fenetre").classList.remove("ouverte");if("speechSynthesis" in window)speechSynthesis.cancel();boutonParlant=null}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")fermerFenetre()});
+
+/* ---------- Hors ligne (une fois en ligne) ---------- */
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
+  addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+
+/* ---------- Ciel étoilé ---------- */
+(()=>{
+  const cv=$("#ciel"),ctx=cv.getContext("2d");let W,H,pts=[];
+  const calme=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function taille(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio;
+    cv.style.width=innerWidth+"px";cv.style.height=innerHeight+"px";
+    pts=Array.from({length:Math.round(innerWidth*innerHeight/9000)},()=>({x:Math.random()*W,y:Math.random()*H,r:(Math.random()*1.3+.3)*devicePixelRatio,p:Math.random()*6.28,v:Math.random()*.15+.03}))}
+  taille();addEventListener("resize",taille);
+  function boucle(t){
+    ctx.clearRect(0,0,W,H);
+    for(const s of pts){
+      const a=.35+.35*Math.sin(t/1400+s.p);
+      if(!calme){s.y-=s.v*devicePixelRatio;if(s.y<-5){s.y=H+5;s.x=Math.random()*W}}
+      ctx.globalAlpha=a;ctx.fillStyle="#f8e7b8";ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.28);ctx.fill();
+    }
+    requestAnimationFrame(boucle);
+  }
+  requestAnimationFrame(boucle);
+})();
+</script>
+</body>
+</html>
